@@ -198,3 +198,25 @@ analytics in the privacy policy.
 
 The original Next.js implementation is preserved at the Git tag `nextjs-final` (commit `60857a0`):
 `git checkout nextjs-final` to inspect it, or `git switch -c nextjs-restore nextjs-final` to work from it.
+
+## Nalimat AI chatbot
+
+A floating "Ask Nalimat AI" assistant on every page answers questions about the company, services and
+products, and general questions, in one conversation.
+
+| Part | Where |
+| --- | --- |
+| Widget (button, chat window, streaming, stop, retry) | `src/components/chat/` (the window loads on first open) |
+| Request/response format and limits | `src/lib/chat-protocol.ts` |
+| Endpoint: validation, origin check, rate limits | `server/chat.ts`, Vercel Function `api/chat.ts` |
+| Assistant behaviour | `server/ai/instructions.ts` |
+| Company knowledge (built from `src/content/`, plus an FAQ) | `server/ai/knowledge.ts` |
+| Provider abstraction / Anthropic provider | `server/ai/provider.ts`, `server/ai/providers/` |
+| Future product integrations (empty) | `server/ai/capabilities.ts` |
+
+Set `ANTHROPIC_API_KEY` (server-side; see `.env.example`) in `.env.local` for local use and in Vercel's
+Environment Variables for deployment, then redeploy. The key is only read by server code and never reaches
+the browser bundle.
+
+The chatbot only knows public website content. Updating `src/content/` updates its answers too. It cannot
+read Invoicy or Studata data or send enquiries; it links visitors to the contact form.

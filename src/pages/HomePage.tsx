@@ -1,20 +1,20 @@
-import { AppLink as Link } from "@/components/ui/AppLink";
 import { Seo } from "@/components/layout/Seo";
 import { homeMetadata } from "@/lib/seo";
-import { ArrowRight } from "lucide-react";
 import { Hero } from "@/components/sections/home/Hero";
 import { Marquee } from "@/components/sections/home/Marquee";
+import { Overview } from "@/components/sections/home/Overview";
 import { SectionNav, type SectionLink } from "@/components/layout/SectionNav";
 import { ProductCard, ProductsPending } from "@/components/sections/ProductCard";
 import { ServiceList } from "@/components/sections/ServiceList";
 import { IndustryGrid } from "@/components/sections/IndustryGrid";
 import { ProcessTimeline } from "@/components/sections/ProcessTimeline";
-import { TechStack } from "@/components/sections/TechStack";
+import { TechExpertise } from "@/components/sections/home/TechExpertise";
 import { CaseStudies } from "@/components/sections/CaseStudies";
 import { CtaBand } from "@/components/sections/CtaBand";
 import { Eyebrow, Section, SectionHeading } from "@/components/ui/Section";
 import { ButtonLink } from "@/components/ui/Button";
 import { SplitReveal } from "@/components/ui/SplitReveal";
+import { ParallaxLayer } from "@/components/ui/ParallaxLayer";
 import { cn } from "@/lib/cn";
 import { featuredProducts } from "@/content/products";
 import { services } from "@/content/services";
@@ -32,21 +32,6 @@ const homeSections: SectionLink[] = [
   { id: "work", label: "Our work" },
 ];
 
-const overviewLinks = [
-  {
-    title: "Products",
-    body: "Our own digital products: Invoicy, a quotation and invoice management application, and Studata, a student monitoring and management platform.",
-    href: "/products",
-    cta: "See our products",
-  },
-  {
-    title: "Services",
-    body: "Websites, mobile applications, business software and UI/UX & product design for businesses, shops, startups and institutions.",
-    href: "/services",
-    cta: "See our services",
-  },
-];
-
 export default function HomePage() {
   return (
     <>
@@ -57,45 +42,7 @@ export default function HomePage() {
       <SectionNav sections={homeSections} />
 
       {/* Overview */}
-      <Section id="overview" labelledBy="intro-title">
-        <div className="grid gap-12 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-7">
-            <Eyebrow>NALIMAT Technology</Eyebrow>
-            <h2
-              id="intro-title"
-              className="mt-6 text-[clamp(2.25rem,1.4rem+3vw,3.75rem)] leading-[1.04] font-semibold tracking-[-0.035em]"
-            >
-              <SplitReveal text="Technology that simplifies business." />
-            </h2>
-            <p className="mt-6 max-w-xl text-lead text-muted">
-              From custom digital experiences to practical business software, we turn everyday challenges into simple,
-              effective technology.
-            </p>
-          </div>
-          <ul className="reveal-stagger flex flex-col gap-4 lg:col-span-5">
-            {overviewLinks.map((l) => (
-              <li
-                key={l.title}
-                className="spotlight group relative rounded-[1.25rem] border border-line bg-surface p-6 transition-[transform,box-shadow,border-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-navy/20 hover:shadow-[0_20px_40px_-30px_rgb(16_36_58/0.5)] motion-reduce:transform-none"
-              >
-                <h3 className="text-h3">{l.title}</h3>
-                <p className="mt-2 text-[0.9375rem] text-muted">{l.body}</p>
-                <Link
-                  href={l.href}
-                  className="mt-4 inline-flex items-center gap-2 text-[0.9375rem] font-medium after:absolute after:inset-0 after:rounded-[1.25rem]"
-                >
-                  {l.cta}
-                  <ArrowRight
-                    size={16}
-                    aria-hidden
-                    className="text-accent-ink transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none"
-                  />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </Section>
+      <Overview />
 
       {/* Products: navy showcase stage */}
       <Section
@@ -103,24 +50,24 @@ export default function HomePage() {
         tone="navy"
         labelledBy="products-title"
         backdrop={
-          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[34rem] sm:h-[40rem] lg:h-[46rem]">
-            <img
-              src="/images/products-puzzle-1536.webp"
-              srcSet="/images/products-puzzle-640.webp 640w, /images/products-puzzle-1024.webp 1024w, /images/products-puzzle-1536.webp 1536w"
-              sizes="100vw"
-              alt=""
-              width={1536}
-              height={1024}
-              loading="lazy"
-              decoding="async"
-              className="absolute inset-0 h-full w-full object-cover object-[55%_45%]"
-            />
-            {/* Navy washes: the white shirt is bright, so the frame is dimmed (most behind the
-                heading on the left), then fades fully into navy before the product cards. */}
-            <div className="absolute inset-0 bg-navy/35 lg:hidden" />
-            <div className="absolute inset-0 hidden lg:block bg-gradient-to-r from-navy/45 via-transparent via-40% to-navy/35" />
-            <div className="absolute inset-x-0 top-0 h-[45%] bg-gradient-to-b from-navy/50 via-navy/15 to-transparent" />
-            <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-navy via-navy/50 to-transparent" />
+          <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+            <ParallaxLayer>
+              <img
+                src="/images/products-waves-1536.webp"
+                srcSet="/images/products-waves-640.webp 640w, /images/products-waves-1024.webp 1024w, /images/products-waves-1536.webp 1536w, /images/products-waves-1827.webp 1827w"
+                sizes="100vw"
+                alt=""
+                width={1827}
+                height={861}
+                loading="lazy"
+                decoding="async"
+                className="absolute inset-0 h-full w-full object-cover object-[0%_60%]"
+              />
+            </ParallaxLayer>
+            {/* The waves are already dark; a light wash keeps the heading crisp and lets the
+                card area settle into navy. */}
+            <div className="absolute inset-x-0 top-0 h-1/3 bg-gradient-to-b from-navy/40 to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-navy/70 to-transparent" />
           </div>
         }
       >
@@ -218,15 +165,19 @@ export default function HomePage() {
       </Section>
 
       {/* Technology */}
-      <Section id="technology" tone="navy" labelledBy="tech-title">
-        <SectionHeading
-          id="tech-title"
-          tone="dark"
-          eyebrow="Technology"
-          title="Technology expertise"
-          intro="We choose established, well-supported technology, so what we build is secure, maintainable and easy to hire for."
+      {/* overflow-clip instead of the navy stage's overflow-hidden, so the sequence can stay pinned. */}
+      <Section id="technology" tone="navy" labelledBy="tech-title" className="overflow-clip!">
+        <TechExpertise
+          header={
+            <SectionHeading
+              id="tech-title"
+              tone="dark"
+              eyebrow="Technology"
+              title="Technology expertise"
+              intro="We choose established, well-supported technology, so what we build is secure, maintainable and easy to hire for."
+            />
+          }
         />
-        <TechStack />
       </Section>
 
       {/* Case studies */}

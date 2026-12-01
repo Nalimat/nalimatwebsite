@@ -9,6 +9,8 @@ import { ScrollProgress } from "./ScrollProgress";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { Analytics } from "./Analytics";
 import { SectionReveal } from "@/components/ui/SectionReveal";
+import { ClientOnly } from "@/components/ui/ClientOnly";
+import { ChatLauncher } from "@/components/chat/ChatLauncher";
 
 /**
  * One delegated pointer listener drives every `.spotlight` card: it sets the
@@ -72,6 +74,10 @@ export function Layout() {
         <Footer />
         {/* Re-run the one-time section reveal for each page. */}
         <SectionReveal key={pathname} />
+        {/* Nalimat AI: browser only, so the prerendered pages are unchanged. */}
+        <ClientOnly fallback={null}>
+          <ChatLauncher />
+        </ClientOnly>
       </MotionProvider>
     </>
   );

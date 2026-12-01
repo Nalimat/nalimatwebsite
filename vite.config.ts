@@ -24,18 +24,45 @@ async function runHandler(handler: Handler, req: IncomingMessage, res: ServerRes
   const response = await handler(request);
   res.statusCode = response.status;
   response.headers.forEach((v, k) => res.setHeader(k, v));
-  res.end(Buffer.from(await response.arrayBuffer()));
+  if (!response.body) return res.end();
+  // Stream the body (the chat endpoint sends its answer in chunks), and stop
+  // the handler when the browser disconnects.
+  const reader = response.body.getReader();
+  res.on("close", () => void reader.cancel().catch(() => {}));
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      res.write(value);
+    }
+  } finally {
+    res.end();
+  }
 }
 
+/** Server-only variables copied from .env files into process.env for the API handlers. */
+const SERVER_ENV = [
+  "CONTACT_WEBHOOK_URL",
+  "AI_PROVIDER",
+  "AI_MODEL",
+  "AI_EFFORT",
+  "AI_MAX_TOKENS",
+  "ANTHROPIC_API_KEY",
+  "CHAT_RATE_PER_MINUTE",
+  "CHAT_RATE_PER_HOUR",
+  "CHAT_ALLOWED_ORIGINS",
+  "CHAT_LOG_USAGE",
+];
+
 /**
- * Serves POST /api/contact locally so `npm run dev` and `npm run preview`
- * behave like the Vercel deployment. Server env vars (CONTACT_WEBHOOK_URL)
- * come from .env files via loadEnv and are never exposed to client code,
- * because only VITE_-prefixed variables are bundled.
+ * Serves POST /api/contact and POST /api/chat locally so `npm run dev` and
+ * `npm run preview` behave like the Vercel deployment. Server env vars
+ * (SERVER_ENV) come from .env files via loadEnv and are never exposed to
+ * client code, because only VITE_-prefixed variables are bundled.
  */
-function contactApi(): Plugin {
-  const mount = (load: () => Promise<Handler>) => (server: { middlewares: ViteDevServer["middlewares"] }) => {
-    server.middlewares.use("/api/contact", (req, res, next) => {
+function apiRoutes(): Plugin {
+  const mount = (path: string, load: () => Promise<Handler>) => (server: { middlewares: ViteDevServer["middlewares"] }) => {
+    server.middlewares.use(path, (req, res, next) => {
       load()
         .then((handler) => runHandler(handler, req, res))
         .catch(next);
@@ -43,15 +70,15 @@ function contactApi(): Plugin {
   };
   let dev: ViteDevServer;
   return {
-    name: "nalimat-contact-api",
+    name: "nalimat-api",
     config(_, { mode }) {
       const env = loadEnv(mode, process.cwd(), "");
-      if (env.CONTACT_WEBHOOK_URL && !process.env.CONTACT_WEBHOOK_URL)
-        process.env.CONTACT_WEBHOOK_URL = env.CONTACT_WEBHOOK_URL;
+      for (const name of SERVER_ENV) if (env[name] && !process.env[name]) process.env[name] = env[name];
     },
     configureServer(server) {
       dev = server;
-      mount(async () => (await dev.ssrLoadModule("/server/contact.ts")).handleContactRequest as Handler)(server);
+      mount("/api/contact", async () => (await dev.ssrLoadModule("/server/contact.ts")).handleContactRequest as Handler)(server);
+      mount("/api/chat", async () => (await dev.ssrLoadModule("/server/chat.ts")).handleChatRequest as Handler)(server);
     },
     configurePreviewServer(server) {
       // Like Vercel: a page URL with no prerendered file gets dist/404.html with status 404
@@ -77,11 +104,10 @@ function contactApi(): Plugin {
         res.setHeader("Content-Type", "text/html; charset=utf-8");
         res.end(readFileSync(`${dist}/404.html`));
       });
-      // The SSR bundle re-exports the handler (see src/entry-server.tsx).
-      mount(async () => {
-        const mod = await import(/* @vite-ignore */ new URL("./dist-ssr/entry-server.js", import.meta.url).href);
-        return mod.handleContactRequest as Handler;
-      })(server);
+      // The SSR bundle re-exports the handlers (see src/entry-server.tsx).
+      const ssr = () => import(/* @vite-ignore */ new URL("./dist-ssr/entry-server.js", import.meta.url).href);
+      mount("/api/contact", async () => (await ssr()).handleContactRequest as Handler)(server);
+      mount("/api/chat", async () => (await ssr()).handleChatRequest as Handler)(server);
     },
   };
 }
@@ -112,7 +138,7 @@ function siteVerification(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), contactApi(), siteVerification()],
+  plugins: [react(), tailwindcss(), apiRoutes(), siteVerification()],
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
