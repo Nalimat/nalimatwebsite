@@ -1,7 +1,14 @@
 import { insights } from "@/content/insights";
 
 type ChangeFrequency = "weekly" | "monthly" | "yearly";
-export type SitemapEntry = { path: string; priority: number; changeFrequency: ChangeFrequency; lastModified?: string };
+export type SitemapEntry = {
+  path: string;
+  priority: number;
+  changeFrequency: ChangeFrequency;
+  lastModified?: string;
+  /** false: prerendered, but left out of sitemap.xml (e.g. a page with no content yet). */
+  listed?: boolean;
+};
 
 /** Static pages, in sitemap order (formerly src/app/sitemap.ts). */
 const pages: SitemapEntry[] = [
@@ -10,12 +17,13 @@ const pages: SitemapEntry[] = [
   { path: "/services", priority: 0.9, changeFrequency: "monthly" },
   { path: "/industries", priority: 0.7, changeFrequency: "monthly" },
   { path: "/about", priority: 0.7, changeFrequency: "yearly" },
-  { path: "/insights", priority: 0.6, changeFrequency: "weekly" },
+  // Listed (and linked from the footer) once the first article is published.
+  { path: "/insights", priority: 0.6, changeFrequency: "weekly", listed: insights.length > 0 },
   { path: "/careers", priority: 0.6, changeFrequency: "monthly" },
   { path: "/contact", priority: 0.8, changeFrequency: "yearly" },
 ];
 
-/** Every URL that is prerendered to static HTML and listed in sitemap.xml. */
+/** Every URL that is prerendered to static HTML; all but `listed: false` go in sitemap.xml. */
 export const sitemapEntries: SitemapEntry[] = [
   ...pages,
   ...insights.map((post) => ({

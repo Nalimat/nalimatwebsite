@@ -10,6 +10,12 @@
  * - The contact form sends `generate_lead` on a successful submission. No
  *   personal data (name, email, phone, message) is ever sent to Google.
  *
+ * Consent (Google Consent Mode v2, basic): nothing loads and nothing is sent
+ * until the visitor accepts in the consent banner. The choice is kept in
+ * localStorage and can be changed from the footer ("Cookie settings").
+ * gtag.js starts with every consent type denied, then grants only
+ * analytics_storage; advertising storage and signals stay denied.
+ *
  * A measurement ID is not a secret: it is always visible in the page source of
  * any site that uses GA4. It comes from the environment so it is not hard-coded
  * in the repository and can differ between staging and production.
@@ -34,13 +40,80 @@ export const analyticsEnabled = Boolean(measurementId) && (import.meta.env.PROD 
 
 let initialized = false;
 
+/* ---------------------------------------------------------------- */
+/* Consent                                                          */
+/* ---------------------------------------------------------------- */
+
+export type ConsentChoice = "granted" | "denied";
+const CONSENT_KEY = "nalimat-analytics-consent";
+const consentListeners = new Set<() => void>();
+let consentCache: ConsentChoice | null | undefined;
+
+function readConsent(): ConsentChoice | null {
+  try {
+    const v = window.localStorage.getItem(CONSENT_KEY);
+    return v === "granted" || v === "denied" ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The visitor's stored choice, or null if they have not chosen yet (always null on the server). */
+export function getConsent(): ConsentChoice | null {
+  if (typeof window === "undefined") return null;
+  if (consentCache === undefined) consentCache = readConsent();
+  return consentCache;
+}
+
+/** For useSyncExternalStore. */
+export function subscribeConsent(listener: () => void) {
+  consentListeners.add(listener);
+  return () => consentListeners.delete(listener);
+}
+
+/** Stores the visitor's choice; accepting starts analytics, declining stops it. */
+export function setConsent(choice: ConsentChoice) {
+  consentCache = choice;
+  try {
+    window.localStorage.setItem(CONSENT_KEY, choice);
+  } catch {
+    // Private mode or storage disabled: the choice lasts for this page view.
+  }
+  if (initialized) {
+    gtag("consent", "update", { analytics_storage: choice });
+  } else if (choice === "granted") {
+    initAnalytics();
+  }
+  consentListeners.forEach((l) => l());
+}
+
+/** Clears the stored choice so the banner asks again (footer "Cookie settings"). */
+export function resetConsent() {
+  consentCache = null;
+  try {
+    window.localStorage.removeItem(CONSENT_KEY);
+  } catch {
+    // Ignore: nothing stored.
+  }
+  consentListeners.forEach((l) => l());
+}
+
+/** True once gtag.js has been set up, i.e. analytics is enabled and consent was given. */
+export function analyticsActive() {
+  return initialized;
+}
+
 function gtag(...args: GtagArgs) {
   window.gtag?.(...args);
 }
 
-/** Injects gtag.js once. Safe to call repeatedly; does nothing on the server. */
+/**
+ * Injects gtag.js once, only after the visitor has accepted. Safe to call
+ * repeatedly; does nothing on the server.
+ */
 export function initAnalytics() {
   if (!analyticsEnabled || initialized || typeof window === "undefined") return;
+  if (getConsent() !== "granted") return;
   initialized = true;
 
   window.dataLayer = window.dataLayer ?? [];
@@ -50,6 +123,13 @@ export function initAnalytics() {
     window.dataLayer!.push(arguments);
   };
 
+  gtag("consent", "default", {
+    ad_storage: "denied",
+    ad_user_data: "denied",
+    ad_personalization: "denied",
+    analytics_storage: "denied",
+  });
+  gtag("consent", "update", { analytics_storage: "granted" });
   gtag("js", new Date());
   gtag("config", measurementId, {
     send_page_view: false,
@@ -64,7 +144,7 @@ export function initAnalytics() {
 
 /** Records a page view for the current URL. Query strings are kept (e.g. ?topic=project). */
 export function trackPageView(path: string) {
-  if (!analyticsEnabled) return;
+  if (!initialized) return;
   gtag("event", "page_view", {
     page_path: path,
     page_location: window.location.href,
@@ -74,6 +154,6 @@ export function trackPageView(path: string) {
 
 /** Records a custom event. Never pass personal data in `params`. */
 export function trackEvent(name: string, params: Record<string, string | number | boolean> = {}) {
-  if (!analyticsEnabled) return;
+  if (!initialized) return;
   gtag("event", name, params);
 }

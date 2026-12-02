@@ -288,7 +288,7 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose: (
                 {pending ? <Square size={13} fill="currentColor" aria-hidden /> : <ArrowUp size={18} strokeWidth={2.25} aria-hidden />}
               </button>
             </div>
-            <p id={`${titleId}-hint`} className="mt-1.5 flex justify-between gap-3 px-1 text-[0.6875rem] text-muted">
+            <p id={`${titleId}-hint`} className="mt-1.5 flex justify-between gap-3 px-1 text-[0.75rem] text-muted">
               <span>AI answers can be wrong. Please don't share personal or payment details.</span>
               {nearLimit ? (
                 <span className={cn("shrink-0 tabular-nums", tooLong && "font-semibold text-accent-ink")}>

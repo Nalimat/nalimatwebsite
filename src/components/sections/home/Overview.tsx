@@ -4,7 +4,6 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { ArrowRight, Layers, Laptop, type LucideIcon } from "lucide-react";
 import { AppLink as Link } from "@/components/ui/AppLink";
-import { ButtonLink } from "@/components/ui/Button";
 
 if (typeof window !== "undefined") gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -33,9 +32,11 @@ const PHOTO_CLIP_MOBILE = "polygon(51% 0%, 93% 0%, 46.5% 100%, 4.5% 100%)";
 const PHOTO_CLIP_CLOSED = "polygon(98.3% 0%, 98.3% 0%, 51.5% 100%, 51.5% 100%)";
 
 /**
- * Homepage overview: "Rooted in Tamil. Built for Business." Text on the left,
- * a slanted temple photograph in the middle (wide screens), Products and
- * Services cards on the right, with kolam and gopuram line art in the corners.
+ * Homepage overview, a short About block: "Rooted in Tamil. Built for
+ * Business." Text with one link to the About page on the left, a slanted
+ * temple photograph in the middle (wide screens), Products and Services cards
+ * on the right (wide screens only; phones reach both sections right below),
+ * with kolam and gopuram line art in the corners.
  *
  * GSAP: the headline rises word by word and an orange stroke draws under
  * "Business."; the photo opens from its right edge while the orange line traces
@@ -176,7 +177,7 @@ export function Overview() {
           </svg>
         </div>
 
-        <div className="relative grid gap-12 py-20 sm:py-24 lg:min-h-[44rem] lg:grid-cols-12 lg:items-center lg:gap-8 lg:py-28">
+        <div className="relative grid gap-10 py-16 sm:py-20 lg:min-h-[38rem] lg:grid-cols-12 lg:items-center lg:gap-8 lg:py-24">
           <div className="lg:col-span-6">
             <p
               data-eyebrow
@@ -187,7 +188,7 @@ export function Overview() {
             </p>
             <h2
               id="intro-title"
-              className="mt-6 text-[clamp(2.5rem,1rem+3.4vw,4.25rem)] leading-[1.02] font-bold tracking-[-0.04em]"
+              className="mt-6 text-[clamp(2.125rem,1.2rem+2.2vw,3.25rem)] leading-[1.06] font-bold tracking-[-0.035em]"
             >
               {LINES.map((line, li) => (
                 <span key={li} className="block lg:whitespace-nowrap">
@@ -230,26 +231,26 @@ export function Overview() {
               From custom digital experiences to practical business software, we turn everyday challenges into simple,
               effective technology.
             </p>
-            <div className="mt-9 flex flex-wrap gap-4">
-              <span data-cta>
-                <ButtonLink href="/contact" size="lg" className="px-7 font-semibold">
-                  Start a Project
-                  <ArrowRight size={18} aria-hidden />
-                </ButtonLink>
-              </span>
-              <span data-cta>
-                <ButtonLink href="/#work" variant="secondary" size="lg" className="px-7 font-semibold">
-                  Explore Our Work
-                </ButtonLink>
-              </span>
-            </div>
+            <p data-cta className="mt-8">
+              <Link
+                href="/about"
+                className="group inline-flex min-h-11 items-center gap-2 font-semibold text-navy underline decoration-accent decoration-2 underline-offset-[6px] transition-colors hover:text-accent-strong"
+              >
+                About NALIMAT
+                <ArrowRight
+                  size={18}
+                  aria-hidden
+                  className="text-accent-strong transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none"
+                />
+              </Link>
+            </p>
           </div>
 
           {/* Photo for small screens. */}
           <div
             data-photo-mobile
             aria-hidden
-            className="relative mx-auto aspect-[745/819] w-full max-w-md lg:hidden"
+            className="relative mx-auto aspect-[745/819] w-full max-w-xs sm:max-w-sm lg:hidden"
             style={{ clipPath: PHOTO_CLIP_MOBILE }}
           >
             <img
@@ -263,7 +264,7 @@ export function Overview() {
             />
           </div>
 
-          <ul className="flex flex-col gap-6 lg:col-span-4 lg:col-start-9">
+          <ul className="hidden flex-col gap-6 lg:col-span-4 lg:col-start-9 lg:flex">
             {overviewLinks.map(({ title, body, href, icon: Icon }) => (
               <li
                 key={title}

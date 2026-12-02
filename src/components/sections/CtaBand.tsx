@@ -7,7 +7,7 @@ import { SplitReveal } from "@/components/ui/SplitReveal";
 export function CtaBand({
   title = "Have an Idea? Let's Build It.",
   body = "Whether you're a small business looking for a website, a company planning an application or an entrepreneur with an idea, we're ready to help you turn it into a digital solution.",
-  primary = { label: "Start a Project", href: "/contact?topic=project" },
+  primary = { label: "Start a project", href: "/contact?topic=project" },
   secondary = { label: "Explore Our Solutions", href: "/services" },
 }: {
   title?: string;

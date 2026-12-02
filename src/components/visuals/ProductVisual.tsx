@@ -29,7 +29,7 @@ export function ProductVisual({ product, className }: { product: Product; classN
         className="absolute inset-0 -z-10"
         style={{ background: "radial-gradient(28rem 16rem at 70% 100%, rgb(240 96 32 / 0.18), transparent 70%)" }}
       />
-      <p className="eyebrow mb-5 text-[0.6875rem] text-on-navy sm:mb-7">{label}</p>
+      <p className="eyebrow mb-5 text-[0.75rem] text-on-navy sm:mb-7">{label}</p>
       <div className="mx-auto my-auto w-full max-w-[520px]">
         {product.slug === "invoicy" ? <InvoicyMockup /> : <StudataVisual />}
       </div>

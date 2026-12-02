@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useRef, useSyncExternalStore } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ButtonLink } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
@@ -16,33 +16,51 @@ const rise = (delay: number, className = "", kind: "enter-rise" | "enter-slide" 
   style: { animationDelay: `${delay}s` },
 });
 
-/** Hero background photographs, crossfaded in turn. The first is the LCP image. */
-const slides = [
-  { name: "city", width: 1824, height: 862, sizes: [768, 1280, 1824], position: "object-[64%_center] lg:object-center" },
-  { name: "bamboo", width: 1672, height: 941, sizes: [768, 1280, 1672], position: "object-[40%_center] lg:object-center" },
-  { name: "touch", width: 1672, height: 941, sizes: [768, 1280, 1672], position: "object-[60%_center] lg:object-center" },
-] as const;
-const SLIDE_MS = 6000;
+/** The 3D glass rings (Three.js), fetched only once the page has loaded. */
+const HeroRings = lazy(() => import("@/components/visuals/HeroRings"));
+
+/** True once the page's load event has fired (false while prerendering and hydrating). */
+function usePageLoaded() {
+  return useSyncExternalStore(
+    (onChange) => {
+      window.addEventListener("load", onChange);
+      return () => window.removeEventListener("load", onChange);
+    },
+    () => document.readyState === "complete",
+    () => false,
+  );
+}
+
+/** Narrow screens get the lighter version of the 3D scene. */
+function useCompact() {
+  return useSyncExternalStore(
+    (cb) => {
+      const m = window.matchMedia("(max-width: 767px)");
+      m.addEventListener("change", cb);
+      return () => m.removeEventListener("change", cb);
+    },
+    () => window.matchMedia("(max-width: 767px)").matches,
+    () => false,
+  );
+}
 
 /**
- * Navy hero over full-bleed photographs that crossfade every few seconds, a cursor spotlight and a
- * word-by-word headline. As the hero scrolls away, the photos drift up slower than the page and the text softens
- * (scroll-linked, never scroll-jacking). Reduced motion keeps it static.
+ * Dark navy hero with a 3D sequence of glass rings on the right (HeroRings), a
+ * soft blue glow behind them, a cursor spotlight and a word-by-word headline.
+ * As the hero scrolls away, the rings drift up slower than the page and the
+ * text softens (scroll-linked, never scroll-jacking). The text never waits for
+ * the 3D scene: the prerendered HTML shows the navy and glow, and the rings
+ * fade in once the page has loaded. Reduced motion renders the rings still.
  */
 export function Hero() {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const visualY = useTransform(scrollYProgress, [0, 1], [0, 90]);
   const reduce = useReducedMotion();
-  const [active, setActive] = useState(0);
-  useEffect(() => {
-    if (reduce) return;
-    const id = window.setInterval(() => {
-      if (!document.hidden) setActive((i) => (i + 1) % slides.length);
-    }, SLIDE_MS);
-    return () => window.clearInterval(id);
-  }, [reduce]);
   const textOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0.35]);
+  // The 3D scene loads after the page, so it never competes with the text.
+  const loaded = usePageLoaded();
+  const compact = useCompact();
 
   return (
     <section
@@ -50,37 +68,25 @@ export function Hero() {
       aria-labelledby="hero-title"
       className="stage-dark spotlight spotlight-hero relative isolate overflow-hidden bg-navy text-white"
     >
-      {/* Full-bleed photographs (decorative), crossfading every SLIDE_MS; each settles
-          from a slight zoom while it shows. A light navy wash behind the text (plus a text
-          shadow) keeps the copy legible while the photo stays clear; a short fade
-          into the next section. Reduced motion shows the first photograph, still. */}
+      {/* Backdrop (decorative): navy, a soft blue glow where the rings sit, the rings
+          themselves, and washes that keep the text side dark and blend into the next section. */}
       <motion.div aria-hidden className="pointer-events-none absolute inset-x-0 -top-24 bottom-0 -z-10" style={{ y: visualY }}>
-        {slides.map((slide, i) => {
-          const on = i === active;
-          const largest = slide.sizes[slide.sizes.length - 1];
-          return (
-            <motion.img
-              key={slide.name}
-              src={`/images/hero-${slide.name}-${largest}.webp`}
-              srcSet={slide.sizes.map((w) => `/images/hero-${slide.name}-${w}.webp ${w}w`).join(", ")}
-              sizes="100vw"
-              alt=""
-              width={slide.width}
-              height={slide.height}
-              fetchPriority={i === 0 ? "high" : "low"}
-              decoding="async"
-              initial={reduce ? false : { opacity: i === 0 ? 1 : 0, scale: 1.08 }}
-              animate={{ opacity: on ? 1 : 0, scale: on || reduce ? 1 : 1.08 }}
-              transition={{
-                opacity: { duration: 1.4, ease: "easeInOut" },
-                scale: on ? { duration: SLIDE_MS / 1000 + 1.4, ease: [0.22, 1, 0.36, 1] } : { duration: 0, delay: 1.4 },
-              }}
-              className={`absolute inset-0 h-full w-full object-cover ${slide.position}`}
-            />
-          );
-        })}
-        <div className="absolute inset-0 bg-gradient-to-r from-navy/70 via-navy/45 to-navy/25 lg:from-navy/70 lg:via-navy/25 lg:via-45% lg:to-transparent" />
-        <div className="absolute inset-x-0 top-24 h-56 bg-gradient-to-b from-navy/85 via-navy/40 to-transparent" />
+        <div className="absolute inset-0 bg-[radial-gradient(60rem_40rem_at_78%_42%,rgb(30_110_255/0.22),transparent_65%),radial-gradient(28rem_22rem_at_74%_40%,rgb(60_150_255/0.16),transparent_70%)]" />
+        {loaded ? (
+          <motion.div
+            className="absolute inset-0"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 1.6, ease: "easeOut" }}
+          >
+            <div className="absolute inset-0 opacity-45 md:opacity-70 lg:opacity-100">
+              <Suspense fallback={null}>
+                <HeroRings reduce={!!reduce} compact={compact} />
+              </Suspense>
+            </div>
+          </motion.div>
+        ) : null}
+        <div className="absolute inset-0 bg-gradient-to-r from-navy via-navy/60 via-35% to-transparent lg:via-navy/20 lg:via-45%" />
         <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-navy to-transparent" />
       </motion.div>
 
@@ -99,7 +105,7 @@ export function Hero() {
               Explore Our Solutions
             </ButtonLink>
             <ButtonLink href="/contact?topic=project" size="lg" variant="inverse">
-              Start a Project
+              Start a project
             </ButtonLink>
           </div>
           <ul

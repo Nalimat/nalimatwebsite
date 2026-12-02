@@ -7,8 +7,8 @@ import { cn } from "@/lib/cn";
 
 /** Scroll distance per technology group while pinned (viewport heights). */
 const STEP_VH = 42;
-/** Room above the pinned content for the floating section navigation. */
-const FRAME_PAD_TOP = 72;
+/** Room above the pinned content for the site header (64px once scrolled). */
+const FRAME_PAD_TOP = 80;
 const FRAME_PAD_BOTTOM = 16;
 
 const subscribe = () => () => {};

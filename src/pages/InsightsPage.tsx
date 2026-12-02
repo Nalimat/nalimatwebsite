@@ -17,10 +17,17 @@ const metadata = pageMetadata({
   pageType: "CollectionPage",
 });
 
+// Until the first article is published the page stays out of search results
+// (and out of sitemap.xml and the footer).
+const seo =
+  sortedInsights.length > 0
+    ? metadata
+    : { ...metadata, meta: [...(metadata.meta ?? []), { name: "robots", content: "noindex, follow" }] };
+
 export default function InsightsPage() {
   return (
     <>
-      <Seo {...metadata} />
+      <Seo {...seo} />
       <PageHeader
         eyebrow="Insights"
         title="Insights"

@@ -23,12 +23,12 @@ export default function ServicesPage() {
     <>
       <Seo {...metadata} />
       <PageHeader
-        eyebrow="Services"
-        title="What We Do"
+        eyebrow="What we do"
+        title="Website, Mobile App & Software Development Services"
         intro="Websites, mobile applications, custom software and UI/UX for small businesses, shops, startups, companies and educational institutions."
       >
         <div>
-          <ButtonLink href="/contact?topic=project">Start a Project</ButtonLink>
+          <ButtonLink href="/contact?topic=project">Start a project</ButtonLink>
         </div>
       </PageHeader>
 

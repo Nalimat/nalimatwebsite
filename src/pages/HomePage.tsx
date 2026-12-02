@@ -3,7 +3,6 @@ import { homeMetadata } from "@/lib/seo";
 import { Hero } from "@/components/sections/home/Hero";
 import { Marquee } from "@/components/sections/home/Marquee";
 import { Overview } from "@/components/sections/home/Overview";
-import { SectionNav, type SectionLink } from "@/components/layout/SectionNav";
 import { ProductCard, ProductsPending } from "@/components/sections/ProductCard";
 import { ServiceList } from "@/components/sections/ServiceList";
 import { IndustryGrid } from "@/components/sections/IndustryGrid";
@@ -21,25 +20,12 @@ import { services } from "@/content/services";
 import { industries } from "@/content/industries";
 import { reasons } from "@/content/approach";
 
-/** Homepage sections listed in the sticky section navigation, in page order. */
-const homeSections: SectionLink[] = [
-  { id: "overview", label: "Overview" },
-  { id: "products", label: "Products" },
-  { id: "services", label: "Services" },
-  { id: "why-nalimat", label: "Why NALIMAT" },
-  { id: "industries", label: "Who we work with" },
-  { id: "technology", label: "Technology" },
-  { id: "work", label: "Our work" },
-];
-
 export default function HomePage() {
   return (
     <>
       <Seo {...homeMetadata()} />
       <Hero />
       <Marquee />
-
-      <SectionNav sections={homeSections} />
 
       {/* Overview */}
       <Overview />
@@ -99,18 +85,22 @@ export default function HomePage() {
 
       {/* Services */}
       <Section id="services" tone="cream" labelledBy="services-title">
-        <SectionHeading
-          id="services-title"
-          eyebrow="Services"
-          title="What We Do"
-          intro="Websites, mobile applications, custom software and UI/UX, from idea and design to development and deployment."
-          action={
-            <ButtonLink href="/services" variant="secondary" className="self-start">
-              Explore services
-            </ButtonLink>
+        <ServiceList
+          services={services}
+          header={
+            <SectionHeading
+              id="services-title"
+              eyebrow="Services"
+              title="What We Do"
+              intro="Websites, mobile applications, custom software and UI/UX, from idea and design to development and deployment."
+              action={
+                <ButtonLink href="/services" variant="secondary" className="self-start">
+                  Explore services
+                </ButtonLink>
+              }
+            />
           }
         />
-        <ServiceList services={services} />
       </Section>
 
       {/* Why NALIMAT and Our Process */}

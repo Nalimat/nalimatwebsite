@@ -3,7 +3,7 @@ import { useLocation } from "react-router";
 import { useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
-import { mainNav } from "@/content/site";
+import { mainNav, mobileExtraNav } from "@/content/site";
 import { cn } from "@/lib/cn";
 import { Container } from "@/components/ui/Container";
 import { ButtonLink } from "@/components/ui/Button";
@@ -14,9 +14,11 @@ function isActive(pathname: string, href: string) {
 }
 
 /**
- * Site header: a round logo badge on the left, links and a rounded Contact
- * button on the right. On the homepage it floats transparent over the hero
- * photograph; elsewhere it is a sticky navy bar joining the page headers.
+ * Site header, the one navigation bar on every page: a round logo badge on
+ * the left, links and a rounded "Start a project" button on the right (a menu
+ * button below 1024px). It stays at the top while the page scrolls. On the
+ * homepage it starts transparent over the hero photograph; once the page
+ * scrolls it turns solid navy and slims from 88px to 64px.
  * Links get an orange underline that grows on hover; the active page's
  * underline slides between items on navigation.
  */
@@ -26,9 +28,10 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const topSentinel = useRef<HTMLSpanElement>(null);
   const menuId = useId();
-  // The homepage has its own sticky section navigation, so the site header
-  // scrolls away there and only one bar is ever pinned to the top.
+  // On the homepage the header floats over the hero (fixed, out of the page
+  // flow); elsewhere it is sticky above the page header.
   const isHome = pathname === "/";
+  const solid = scrolled || open || !isHome;
 
   // Close the mobile menu on route change.
   const [lastPath, setLastPath] = useState(pathname);
@@ -63,16 +66,18 @@ export function Navbar() {
       <header
         className={cn(
           "stage-dark top-0 z-50 border-b text-white transition-[border-color,box-shadow,background-color] duration-300",
-          isHome
-            ? cn("absolute inset-x-0 [text-shadow:0_1px_2px_rgb(0_0_0/0.4)]", open ? "bg-navy" : "bg-transparent")
-            : "sticky bg-navy",
-          (scrolled && !isHome) || open
-            ? "border-white/10 shadow-[0_10px_30px_-18px_rgb(5_14_25/0.9)]"
-            : "border-transparent",
+          isHome ? "fixed inset-x-0" : "sticky",
+          solid ? "bg-navy/95 backdrop-blur-md" : "bg-transparent [text-shadow:0_1px_2px_rgb(0_0_0/0.4)]",
+          scrolled || open ? "border-white/10 shadow-[0_10px_30px_-18px_rgb(5_14_25/0.9)]" : "border-transparent",
         )}
       >
-        <Container className="flex h-[88px] items-center justify-between gap-6">
-          <LogoBadge />
+        <Container
+          className={cn(
+            "flex items-center justify-between gap-6 transition-[height] duration-300 motion-reduce:transition-none",
+            scrolled ? "h-16" : "h-[88px]",
+          )}
+        >
+          <LogoBadge compact={scrolled} />
 
           <div className="flex items-center gap-4 lg:gap-6">
           <nav aria-label="Main" className="hidden lg:block">
@@ -112,8 +117,12 @@ export function Navbar() {
 
           <div className="flex items-center gap-2">
             <div className="hidden sm:block">
-              <ButtonLink href="/contact" variant="inverse" className="rounded-full! border-white/70 px-6 backdrop-blur-sm hover:border-white">
-                Contact us
+              <ButtonLink
+                href="/contact?topic=project"
+                variant="inverse"
+                className="rounded-full! border-white/70 px-6 backdrop-blur-sm hover:border-white"
+              >
+                Start a project
               </ButtonLink>
             </div>
             <button
@@ -138,12 +147,15 @@ export function Navbar() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.2, ease: "easeOut" }}
-              className="absolute inset-x-0 top-[88px] h-[calc(100dvh-88px)] overflow-y-auto border-t border-white/10 bg-navy lg:hidden"
+              className={cn(
+                "absolute inset-x-0 top-full overflow-y-auto border-t border-white/10 bg-navy lg:hidden",
+                scrolled ? "h-[calc(100dvh-64px)]" : "h-[calc(100dvh-88px)]",
+              )}
             >
               <div aria-hidden className="grid-lines pointer-events-none absolute inset-0 opacity-60" />
               <Container as="nav" className="relative py-6">
                 <ul className="flex flex-col">
-                  {[...mainNav, { label: "Contact", href: "/contact" }].map((item, i) => {
+                  {[...mainNav, ...mobileExtraNav].map((item, i) => {
                     const active = isActive(pathname, item.href);
                     return (
                       <motion.li
@@ -171,7 +183,7 @@ export function Navbar() {
                   })}
                 </ul>
                 <ButtonLink href="/contact?topic=project" size="lg" className="mt-8 w-full">
-                  Start a Project
+                  Start a project
                 </ButtonLink>
               </Container>
             </motion.div>

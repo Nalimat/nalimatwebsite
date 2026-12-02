@@ -265,7 +265,7 @@ function CodeBlock({ lang, code }: { lang: string; code: string }) {
   return (
     <div className="overflow-hidden rounded-lg border border-navy/10 bg-[#0d1d2f]">
       <div className="flex items-center justify-between border-b border-white/10 px-3 py-1.5">
-        <span className="font-mono text-[0.6875rem] tracking-wide text-white/55 uppercase">{lang || "code"}</span>
+        <span className="font-mono text-[0.75rem] tracking-wide text-white/55 uppercase">{lang || "code"}</span>
         <CopyButton text={code} tone="dark" />
       </div>
       <pre className="overflow-x-auto px-3 py-2.5 text-[0.8125rem] leading-relaxed text-[#e6edf5]">
@@ -292,7 +292,7 @@ export function CopyButton({ text, tone = "light", label = "Copy" }: { text: str
       onClick={copy}
       className={
         tone === "dark"
-          ? "inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[0.6875rem] text-white/65 hover:bg-white/10 hover:text-white"
+          ? "inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[0.75rem] text-white/65 hover:bg-white/10 hover:text-white"
           : "inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-xs text-muted hover:bg-navy/5 hover:text-navy"
       }
     >

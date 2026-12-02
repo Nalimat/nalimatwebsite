@@ -8,6 +8,7 @@
  * Placeholder values are never shown on the website; they are hidden instead.
  */
 import { confirmedValue } from "../lib/placeholder";
+import { insights } from "./insights";
 
 export const site = {
   name: "NALIMAT Technology",
@@ -50,16 +51,21 @@ export const contactDetails = {
 export type NavItem = { label: string; href: string };
 
 /**
- * Header navigation, as set in the brand content document:
- * Home | About | Services | Products | Contact. Contact is the header's
- * "Contact us" button (and the last item of the mobile menu). Who we work
- * with, Insights and Careers stay reachable from the footer and sitemap.
+ * Header navigation. The logo links home; the header's button is "Start a
+ * project". Below 1024px these sit in the menu panel, followed by
+ * `mobileExtraNav`. Insights joins once it has articles (see footerNav).
  */
 export const mainNav: NavItem[] = [
-  { label: "Home", href: "/" },
   { label: "About", href: "/about" },
   { label: "Services", href: "/services" },
   { label: "Products", href: "/products" },
+  { label: "Who we work with", href: "/industries" },
+];
+
+/** Extra links in the mobile menu, after mainNav. */
+export const mobileExtraNav: NavItem[] = [
+  { label: "Careers", href: "/careers" },
+  { label: "Contact", href: "/contact" },
 ];
 
 export const footerNav: { title: string; links: NavItem[] }[] = [
@@ -68,7 +74,8 @@ export const footerNav: { title: string; links: NavItem[] }[] = [
     links: [
       { label: "About NALIMAT", href: "/about" },
       { label: "Careers", href: "/careers" },
-      { label: "Insights", href: "/insights" },
+      // Insights is listed only once it has published articles.
+      ...(insights.length > 0 ? [{ label: "Insights", href: "/insights" }] : []),
       { label: "Contact", href: "/contact" },
     ],
   },
@@ -78,7 +85,7 @@ export const footerNav: { title: string; links: NavItem[] }[] = [
       { label: "Products", href: "/products" },
       { label: "Services", href: "/services" },
       { label: "Who we work with", href: "/industries" },
-      { label: "Start a Project", href: "/contact?topic=project" },
+      { label: "Start a project", href: "/contact?topic=project" },
     ],
   },
 ];

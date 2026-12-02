@@ -11,7 +11,7 @@ const metadata = pageMetadata({
   title: "Invoicy & Studata Software Products | NALIMAT Technology",
   crumb: "Products",
   description:
-    "Invoicy, a quotation and invoice management app in development, and Studata, an upcoming student monitoring and management platform for educational institutions.",
+    "Invoicy, a quotation and invoice management app in development, and Studata, an upcoming student monitoring platform for educational institutions.",
   path: "/products",
 });
 
@@ -21,7 +21,7 @@ export default function ProductsPage() {
       <Seo {...metadata} />
       <PageHeader
         eyebrow="Our products"
-        title="Solutions Designed to Solve Real Problems."
+        title="Invoicy & Studata: Business Software by NALIMAT"
         intro="We develop digital products that make everyday tasks simpler, more organized and more efficient."
       >
         {products.length > 1 && (

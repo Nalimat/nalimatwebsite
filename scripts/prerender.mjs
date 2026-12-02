@@ -4,6 +4,7 @@
 //   dist/index.html, dist/<route>.html          one file per page (served at /<route>)
 //   dist/404.html                             served for unknown URLs (status 404)
 //   dist/sitemap.xml, dist/robots.txt         formerly src/app/sitemap.ts / robots.ts
+import { execSync } from "node:child_process";
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -45,14 +46,26 @@ for (const path of paths) {
 }
 write(join(dist, "404.html"), page("/404"));
 
+// <lastmod> for pages without their own date: when the site's content last
+// changed (the latest commit), falling back to the build time outside git.
+const siteUpdated =
+  (() => {
+    try {
+      return execSync("git log -1 --format=%cI", { cwd: root, stdio: ["ignore", "pipe", "ignore"] }).toString().trim();
+    } catch {
+      return "";
+    }
+  })() || new Date().toISOString();
+
 const xml = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const loc = (path) => (path === "/" ? site.url : `${site.url}${path}`);
 write(
   join(dist, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapEntries
+    .filter((e) => e.listed !== false)
     .map(
       (e) =>
-        `<url>\n<loc>${xml(loc(e.path))}</loc>\n${e.lastModified ? `<lastmod>${new Date(e.lastModified).toISOString()}</lastmod>\n` : ""}<changefreq>${e.changeFrequency}</changefreq>\n<priority>${e.priority}</priority>\n</url>`,
+        `<url>\n<loc>${xml(loc(e.path))}</loc>\n<lastmod>${new Date(e.lastModified ?? siteUpdated).toISOString()}</lastmod>\n<changefreq>${e.changeFrequency}</changefreq>\n<priority>${e.priority}</priority>\n</url>`,
     )
     .join("\n")}\n</urlset>\n`,
 );
