@@ -4,6 +4,10 @@ import { BrowserRouter } from "react-router";
 import { App } from "./App";
 import "./fonts.css";
 import "./globals.css";
+import { startConsentMode } from "./lib/analytics";
+
+// Google Consent Mode defaults (all denied) before anything else runs.
+startConsentMode();
 
 const root = document.getElementById("root")!;
 const app = (

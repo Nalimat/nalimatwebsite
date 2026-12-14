@@ -110,6 +110,16 @@
 }
 
 /*
+ * Light cool grey studio section (homepage services, behind the 3D cards).
+ * Muted text stays 4.9:1; borders inside it turn neutral grey to match.
+ */
+@utility surface-studio {
+  background-color: #eef0f4;
+  --color-muted: var(--color-muted-on-cream);
+  --color-line: #dde1e8;
+}
+
+/*
  * Dark stage: navy surfaces (header, hero, page headers, product showcase,
  * CTA, footer). Focus rings switch to Retro Orange, which keeps at least
  * 3.9:1 on navy and navy-800 (the darker AA orange would drop below 3:1).
@@ -835,5 +845,812 @@
   }
   to {
     top: 100%;
+  }
+}
+
+/*
+ * Website Development card: exploded 3D stack (WebStack3D.tsx).
+ * The stage is a 320 × 210 grid in em (1em = 1/320 of the card's art width),
+ * matching the SVG illustrations' box. Static pose = separated layers; the
+ * loop below runs only without reduced motion and pauses off screen.
+ */
+.wstack {
+  container-type: inline-size;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 320 / 210;
+  pointer-events: none;
+  --px: 0;
+  --py: 0;
+}
+/*
+ * Homepage service cards: on desktop the card row reaches past the 1216px
+ * content column, up to 80px each side, always keeping at least 16px from the
+ * window edge (so 16px at 1024–1280px wide, the full 80px from about 1440px).
+ */
+@media (min-width: 1024px) {
+  .services-breakout {
+    margin-inline: calc(-1 * min(80px, max(32px, (100vw - 1216px) / 2) - 16px));
+  }
+}
+
+/*
+ * Image panel behind the 3D scenes on the homepage cards: a soft studio
+ * backdrop (bright top-left, light grey toward the lower right), no grid.
+ */
+.wstack-panel {
+  background:
+    radial-gradient(120% 95% at 22% 0%, #ffffff 0%, rgb(255 255 255 / 0) 62%),
+    linear-gradient(160deg, #f5f6f9 0%, #eceef2 55%, #e3e6eb 100%);
+}
+/* --zoom enlarges the scene within its box (the box, and so the card, keeps its size). */
+.wstack-stage {
+  position: absolute;
+  inset: 0;
+  transform: scale(var(--zoom, 1.28));
+  transform-origin: 50% 56%;
+  font-size: calc(100cqw / 320);
+  perspective: 760em;
+  perspective-origin: 50% 38%;
+}
+.wstack-slab {
+  position: absolute;
+}
+.wstack-3d {
+  transform-style: preserve-3d;
+}
+.wstack-camera {
+  position: absolute;
+  left: var(--cx, 160em);
+  top: var(--cy, 138em);
+  width: 0;
+  height: 0;
+  transform: rotateX(calc(var(--rx, 62deg) - var(--py) * 5deg)) rotateZ(calc(var(--rz, -40deg) + var(--px) * 7deg));
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.wstack-bob,
+.wstack-layer,
+.wstack-part {
+  position: absolute;
+  inset: 0;
+}
+.wstack-layer-mid {
+  transform: translateZ(32em);
+}
+.wstack-layer-top {
+  transform: translateZ(62em);
+}
+.wstack-part {
+  transform: translateZ(var(--lift));
+}
+.wstack-3d > .wstack-slice,
+.wstack-slice {
+  position: absolute;
+  inset: 0;
+}
+.wstack-fill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+.wstack-rim {
+  box-shadow:
+    inset 0 0 0 0.6em rgb(255 255 255 / 0.7),
+    inset 0 0 0 0.9em rgb(16 36 58 / 0.04);
+}
+.wstack-glass-top {
+  box-shadow:
+    inset 0 0 0 0.8em rgb(255 255 255 / 0.75),
+    inset 0 0 14em rgb(120 180 240 / 0.25);
+}
+.wstack-chip {
+  box-shadow: inset 0 0 0 0.5em rgb(255 255 255 / 0.08);
+}
+.wstack-led {
+  box-shadow: 0 0 6em 1.5em rgb(240 96 32 / 0.45);
+}
+.wstack-dot {
+  position: absolute;
+  right: 3.5em;
+  top: 3.5em;
+  width: 4em;
+  height: 4em;
+  border-radius: 50%;
+  background: #f06020;
+}
+/* Small printed details on component tops. */
+.wstack-line {
+  position: absolute;
+  height: 2.4em;
+  border-radius: 2em;
+  background: rgb(255 255 255 / 0.85);
+}
+.wstack-line-ink {
+  background: rgb(16 36 58 / 0.35);
+}
+.wstack-avatar {
+  position: absolute;
+  left: 3.5em;
+  top: 3em;
+  width: 7em;
+  height: 7em;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 0.6em rgb(45 107 255 / 0.25);
+}
+.wstack-avatar::after {
+  content: "";
+  position: absolute;
+  left: 10em;
+  top: 1.2em;
+  width: 30em;
+  height: 2em;
+  border-radius: 2em;
+  background: rgb(16 36 58 / 0.3);
+  box-shadow: 0 3em 0 -0.3em rgb(16 36 58 / 0.15);
+}
+.wstack-lens {
+  position: absolute;
+  left: 3em;
+  top: 3em;
+  width: 9em;
+  height: 9em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #5b7fa6 0 18%, #10243a 45%, #050d16 100%);
+  box-shadow: 0 0 0 1em #dfe6ef;
+}
+.wstack-donut {
+  position: absolute;
+  inset: 4em;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #ffffff 0 46%, transparent 47%),
+    conic-gradient(#2d6bff 0 42%, #4cc3ff 42% 70%, #f06020 70% 82%, #d6e9ff 82% 100%);
+}
+.wstack-toggle {
+  position: absolute;
+  right: 1.6em;
+  top: 1.6em;
+  width: 8.8em;
+  height: 8.8em;
+  border-radius: 50%;
+  background: #2d6bff;
+  box-shadow: 0 0 4em rgb(45 107 255 / 0.45);
+}
+.wstack-card {
+  box-shadow: inset 0 0 0 0.6em rgb(45 107 255 / 0.15);
+}
+.wstack-card-media {
+  position: absolute;
+  left: 4em;
+  right: 4em;
+  top: 4em;
+  height: 10em;
+  border-radius: 2.5em;
+  background: linear-gradient(135deg, #bfe0ff 0%, #5cc8ff 100%);
+}
+/* Soft shadow an upper plate casts on the one below. */
+.wstack-cast {
+  position: absolute;
+  border-radius: 9em;
+  background: rgb(16 36 58 / 0.55);
+  filter: blur(7em);
+  opacity: 0.22;
+  transform: translateZ(0.3em);
+}
+.wstack-ground {
+  position: absolute;
+  border-radius: 24em;
+  background: rgb(16 36 58 / 0.3);
+  filter: blur(11em);
+  transform: translate3d(4em, 6em, -0.5em);
+}
+
+/* Floating knob and glass sphere (flat, screen space). */
+.wstack-knob-wrap,
+.wstack-sphere-wrap {
+  position: absolute;
+}
+.wstack-knob-wrap {
+  width: 32em;
+}
+.wstack-knob {
+  position: relative;
+  height: 22em;
+}
+.wstack-knob-side {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 6em;
+  height: 16em;
+  border-radius: 0 0 16em 16em / 0 0 6em 6em;
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.07) 0 1em, transparent 1em 3em),
+    linear-gradient(90deg, #08131f 0%, #2a4260 38%, #10243a 70%, #050d16 100%);
+}
+.wstack-knob-top {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 12em;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 40% 35%, #3b5677 0%, #1a3350 45%, #10243a 100%);
+  box-shadow: inset 0 0 0 0.6em rgb(255 255 255 / 0.12);
+}
+.wstack-knob-shadow,
+.wstack-sphere-shadow {
+  position: absolute;
+  left: 10%;
+  width: 80%;
+  border-radius: 50%;
+  background: rgb(16 36 58 / 0.35);
+  filter: blur(3em);
+}
+.wstack-knob-shadow {
+  top: 24em;
+  height: 6em;
+}
+.wstack-sphere-wrap {
+  width: 22em;
+}
+.wstack-sphere {
+  width: 22em;
+  height: 22em;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 28%, #fff 0 9%, rgb(255 255 255 / 0) 22%),
+    radial-gradient(circle at 60% 72%, rgb(255 255 255 / 0.85) 0 6%, rgb(255 255 255 / 0) 18%),
+    radial-gradient(circle at 50% 50%, rgb(230 244 255 / 0.55) 0%, rgb(160 205 245 / 0.7) 62%, rgb(70 140 220 / 0.85) 100%);
+  box-shadow:
+    inset 0 -2em 4em rgb(30 90 180 / 0.25),
+    0 0 0 0.4em rgb(255 255 255 / 0.5);
+}
+.wstack-sphere-shadow {
+  top: 30em;
+  height: 5em;
+  background: rgb(16 36 58 / 0.22);
+}
+.wstack-ball-white {
+  background: radial-gradient(circle at 34% 30%, #ffffff 0 22%, #eef2f7 55%, #c9d3df 100%);
+  box-shadow: inset 0 -2em 4em rgb(16 36 58 / 0.12);
+}
+.wstack-ball-speckled {
+  background:
+    radial-gradient(circle at 30% 28%, rgb(255 255 255 / 0.95) 0 10%, transparent 24%),
+    radial-gradient(circle at 62% 30%, #2d6bff 0 5%, transparent 6%),
+    radial-gradient(circle at 40% 60%, #2d6bff 0 7%, transparent 8%),
+    radial-gradient(circle at 70% 66%, #1d4fd1 0 4%, transparent 5%),
+    radial-gradient(circle at 24% 46%, #5cc8ff 0 4%, transparent 5%),
+    radial-gradient(circle at 56% 84%, #2d6bff 0 5%, transparent 6%),
+    radial-gradient(circle at 82% 46%, #2d6bff 0 3.5%, transparent 4.5%),
+    radial-gradient(circle at 36% 82%, #10243a 0 3%, transparent 4%),
+    radial-gradient(circle at 50% 44%, #9db8d9 0 3%, transparent 4%),
+    radial-gradient(circle at 36% 32%, #ffffff 0%, #eef2f7 55%, #c9d3df 100%);
+  box-shadow: inset 0 -2em 4em rgb(16 36 58 / 0.14);
+}
+
+/* Upright panels and animated groups (Upright / Group in Stack3D.tsx). */
+.wstack-upright,
+.wstack-group {
+  position: absolute;
+}
+.wstack-upright {
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+}
+.wstack-group {
+  inset: 0;
+}
+
+/* Dark ribbed pillar with a white ball on top. */
+.wstack-pillar-wrap {
+  position: absolute;
+  width: 26em;
+}
+.wstack-pillar {
+  position: relative;
+  height: 58em;
+  border-radius: 0 0 13em 13em / 0 0 5em 5em;
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.1) 0 1.2em, transparent 1.2em 3.6em),
+    linear-gradient(90deg, #08131f 0%, #2a4260 34%, #10243a 68%, #050d16 100%);
+}
+.wstack-pillar-top {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -5em;
+  height: 10em;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 40% 40%, #3b5677 0%, #1a3350 50%, #10243a 100%);
+}
+.wstack-pillar-ball {
+  position: relative;
+  z-index: 1;
+  width: 20em;
+  height: 20em;
+  margin: 0 auto -6em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #ffffff 0 24%, #eef2f7 55%, #c3cdda 100%);
+}
+.wstack-pillar-shadow {
+  position: absolute;
+  left: -10%;
+  width: 140%;
+  bottom: -5em;
+  height: 8em;
+  border-radius: 50%;
+  background: rgb(16 36 58 / 0.3);
+  filter: blur(3em);
+  z-index: -1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wstack-bob {
+    animation: wstack-bob 5.6s ease-in-out var(--phase, 0s) infinite alternate;
+  }
+  .wstack-ground {
+    animation: wstack-ground 5.6s ease-in-out var(--phase, 0s) infinite alternate;
+  }
+  .wstack-layer-mid {
+    animation: wstack-mid 7.2s cubic-bezier(0.65, 0, 0.35, 1) var(--phase, 0s) infinite;
+  }
+  .wstack-layer-top {
+    animation: wstack-top 7.2s cubic-bezier(0.65, 0, 0.35, 1) var(--phase, 0s) infinite;
+  }
+  .wstack-cast {
+    animation: wstack-cast 7.2s cubic-bezier(0.65, 0, 0.35, 1) var(--phase, 0s) infinite;
+  }
+  .wstack-part {
+    animation: wstack-part var(--dur) ease-in-out var(--delay) infinite alternate;
+  }
+  .wstack-part.wstack-grow {
+    transform-origin: 0 0;
+    animation-name: wstack-grow;
+  }
+  .wstack-knob-wrap > .wstack-knob {
+    animation: wstack-float 4.8s ease-in-out -1s infinite alternate;
+  }
+  .wstack-sphere-wrap > .wstack-sphere {
+    animation: wstack-float 5.4s ease-in-out var(--fdelay, -3s) infinite alternate;
+  }
+  .wstack-pillar-ball {
+    animation: wstack-float 3.6s ease-in-out -0.8s infinite alternate;
+  }
+  .wstack-knob-shadow,
+  .wstack-sphere-shadow {
+    animation: wstack-float-shadow 4.8s ease-in-out -1s infinite alternate;
+  }
+  .wstack-sphere-shadow {
+    animation-duration: 5.4s;
+    animation-delay: var(--fdelay, -3s);
+  }
+  .wstack[data-paused] * {
+    animation-play-state: paused;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wstack-camera {
+    transition: none;
+  }
+}
+
+/* Separated → assembled → separated; the hold at each end lets it breathe. */
+@keyframes wstack-mid {
+  0%,
+  14% {
+    transform: translateZ(32em);
+  }
+  44%,
+  62% {
+    transform: translateZ(9.6em);
+  }
+  92%,
+  100% {
+    transform: translateZ(32em);
+  }
+}
+@keyframes wstack-top {
+  0%,
+  10% {
+    transform: translateZ(62em);
+  }
+  46%,
+  60% {
+    transform: translateZ(16.2em);
+  }
+  96%,
+  100% {
+    transform: translateZ(62em);
+  }
+}
+@keyframes wstack-cast {
+  0%,
+  14% {
+    opacity: 0.2;
+    transform: translateZ(0.3em) scale(1.05);
+  }
+  44%,
+  62% {
+    opacity: 0.42;
+    transform: translateZ(0.3em) scale(0.97);
+  }
+  92%,
+  100% {
+    opacity: 0.2;
+    transform: translateZ(0.3em) scale(1.05);
+  }
+}
+@keyframes wstack-bob {
+  from {
+    transform: translateZ(0);
+  }
+  to {
+    transform: translateZ(7em);
+  }
+}
+@keyframes wstack-ground {
+  from {
+    opacity: 1;
+    transform: translate3d(4em, 6em, -0.5em) scale(1);
+  }
+  to {
+    opacity: 0.72;
+    transform: translate3d(4em, 6em, -0.5em) scale(1.06);
+  }
+}
+@keyframes wstack-part {
+  from {
+    transform: translateZ(calc(var(--lift) * 0.35));
+  }
+  to {
+    transform: translateZ(calc(var(--lift) * 1.6));
+  }
+}
+@keyframes wstack-grow {
+  from {
+    transform: translateZ(var(--lift)) scale3d(1, 1, 0.45);
+  }
+  to {
+    transform: translateZ(var(--lift)) scale3d(1, 1, 1);
+  }
+}
+@keyframes wstack-float {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-6em);
+  }
+}
+@keyframes wstack-float-shadow {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0.6;
+    transform: scale(0.85);
+  }
+}
+
+/* ---- Business Software scene (SoftwareStack3D.tsx) ---- */
+.wstack-handle {
+  position: absolute;
+  overflow: visible;
+}
+.wstack-bag-top {
+  box-shadow:
+    inset 0 0 0 4.5em #ffffff,
+    inset 0 0 0 5.5em rgb(16 36 58 / 0.08),
+    inset 0 0 10em 6em rgb(16 36 58 / 0.25);
+}
+.wstack-tag {
+  position: absolute;
+  width: 3em;
+  height: 5em;
+  border-radius: 1.5em;
+  background: #2d6bff;
+}
+.wstack-cube-face {
+  position: absolute;
+  border-radius: 3em;
+}
+.wstack-cube-face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.12), rgb(5 13 22 / 0.1));
+}
+.wstack-cube-face-shade::after {
+  background: rgb(5 13 22 / 0.22);
+}
+.wstack-cube-top {
+  box-shadow: inset 0 0 0 0.8em rgb(255 255 255 / 0.25);
+}
+.wstack-card-stripe {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 6em;
+  height: 6em;
+  background: #050d16;
+}
+.wstack-card-chip {
+  position: absolute;
+  left: 6em;
+  top: 17em;
+  width: 10em;
+  height: 8em;
+  border-radius: 1.6em;
+  background: linear-gradient(135deg, #d6e9ff, #8fc7ff);
+}
+.wstack-biz-cube {
+  transform: translateZ(112em);
+}
+
+/* ---- Mobile Applications scene (MobileStack3D.tsx) ---- */
+.wstack-phone-screen {
+  position: absolute;
+  inset: 7em;
+  border-radius: 10em;
+  background: linear-gradient(180deg, #ffffff 0%, #f2f5f9 100%);
+  box-shadow: inset 0 0 0 0.6em rgb(16 36 58 / 0.05);
+}
+.wstack-phone-speaker {
+  position: absolute;
+  left: 32em;
+  top: 10em;
+  width: 16em;
+  height: 3em;
+  border-radius: 2em;
+  background: #10243a;
+}
+.wstack-phone-track {
+  position: absolute;
+  left: 15em;
+  top: 91em;
+  width: 32em;
+  height: 3.5em;
+  border-radius: 2em;
+  background: #d3dce7;
+}
+.wstack-mob-phone,
+.wstack-ui-panel {
+  transform-origin: 0 0;
+}
+
+/* ---- UI/UX & Product Design scene (DesignStack3D.tsx) ---- */
+.wstack-select {
+  position: absolute;
+}
+.wstack-select > i {
+  position: absolute;
+  width: 9em;
+  height: 9em;
+  border: 0 solid #2d6bff;
+}
+.wstack-select > i:nth-child(1) {
+  left: 0;
+  top: 0;
+  border-width: 2.4em 0 0 2.4em;
+}
+.wstack-select > i:nth-child(2) {
+  right: 0;
+  top: 0;
+  border-width: 2.4em 2.4em 0 0;
+}
+.wstack-select > i:nth-child(3) {
+  left: 0;
+  bottom: 0;
+  border-width: 0 0 2.4em 2.4em;
+}
+.wstack-select > i:nth-child(4) {
+  right: 0;
+  bottom: 0;
+  border-width: 0 2.4em 2.4em 0;
+}
+.wstack-ui-knob {
+  position: absolute;
+  left: 3em;
+  top: 3em;
+  width: 14em;
+  height: 14em;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 -1.5em 3em rgb(5 13 22 / 0.35),
+    0 0 4em rgb(45 107 255 / 0.5);
+}
+.wstack-ui-track {
+  position: absolute;
+  left: 24em;
+  top: 66.5em;
+  width: 92em;
+  height: 3em;
+  border-radius: 2em;
+  background: linear-gradient(90deg, #8fc7ff 0%, #d3dce7 40%);
+}
+.wstack-ui-arrow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translateZ(14em);
+}
+.wstack-ui-glow {
+  position: absolute;
+  left: -4em;
+  top: 4em;
+  width: 34em;
+  height: 30em;
+  border-radius: 50%;
+  background: rgb(45 107 255 / 0.45);
+  filter: blur(6em);
+  transform: translateZ(0.3em);
+}
+.wstack-ui-cursor {
+  transform: translate3d(30em, 68em, 0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wstack-biz-cube {
+    animation: wstack-biz-cube 6.4s cubic-bezier(0.65, 0, 0.35, 1) var(--phase, 0s) infinite;
+  }
+  .wstack-biz-card {
+    animation: wstack-biz-card 4.6s ease-in-out -1.2s infinite alternate;
+  }
+  .wstack-mob-phone {
+    animation: wstack-mob-phone 6s ease-in-out var(--phase, 0s) infinite alternate;
+  }
+  .wstack-mob-tile {
+    animation: wstack-mob-tile 6s cubic-bezier(0.65, 0, 0.35, 1) var(--phase, 0s) infinite;
+  }
+  .wstack-ui-panel {
+    animation: wstack-ui-panel 5.2s ease-in-out var(--phase, 0s) infinite alternate;
+  }
+  .wstack-ui-cursor {
+    animation: wstack-ui-cursor 7.2s cubic-bezier(0.65, 0, 0.35, 1) var(--phase, 0s) infinite;
+  }
+  .wstack-ui-arrow {
+    animation: wstack-ui-press 7.2s ease-in-out var(--phase, 0s) infinite;
+  }
+  .wstack-ui-thumb {
+    animation: wstack-ui-thumb 7.2s cubic-bezier(0.65, 0, 0.35, 1) var(--phase, 0s) infinite;
+  }
+  .wstack-ui-knob {
+    animation: wstack-ui-knob 7.2s cubic-bezier(0.65, 0, 0.35, 1) var(--phase, 0s) infinite;
+  }
+}
+
+@keyframes wstack-biz-cube {
+  0%,
+  12% {
+    transform: translateZ(112em) rotateZ(0deg);
+  }
+  44%,
+  58% {
+    transform: translateZ(60em) rotateZ(12deg);
+  }
+  90%,
+  100% {
+    transform: translateZ(112em) rotateZ(0deg);
+  }
+}
+@keyframes wstack-biz-card {
+  from {
+    transform: translateZ(0);
+  }
+  to {
+    transform: translateZ(6em);
+  }
+}
+@keyframes wstack-mob-phone {
+  from {
+    transform: rotateZ(-5deg) translateZ(0);
+  }
+  to {
+    transform: rotateZ(5deg) translateZ(5em);
+  }
+}
+@keyframes wstack-mob-tile {
+  0%,
+  14% {
+    transform: translate3d(0, 0, 0);
+  }
+  40%,
+  64% {
+    transform: translate3d(26em, 3em, 8em) rotateZ(-6deg);
+  }
+  90%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+@keyframes wstack-ui-panel {
+  from {
+    transform: rotateZ(-3deg) translateZ(0);
+  }
+  to {
+    transform: rotateZ(3deg) translateZ(5em);
+  }
+}
+/* Cursor: drag the slider, flip the toggle, visit the swatches, return. */
+@keyframes wstack-ui-cursor {
+  0%,
+  6% {
+    transform: translate3d(30em, 68em, 0);
+  }
+  30%,
+  38% {
+    transform: translate3d(86em, 68em, 0);
+  }
+  54%,
+  62% {
+    transform: translate3d(40em, 30em, 0);
+  }
+  78%,
+  86% {
+    transform: translate3d(136em, 42em, 0);
+  }
+  100% {
+    transform: translate3d(30em, 68em, 0);
+  }
+}
+@keyframes wstack-ui-press {
+  0%,
+  10%,
+  28%,
+  56%,
+  62%,
+  100% {
+    transform: translateZ(14em);
+  }
+  4%,
+  59% {
+    transform: translateZ(6em);
+  }
+}
+@keyframes wstack-ui-thumb {
+  0%,
+  6% {
+    transform: translateX(0);
+  }
+  30%,
+  86% {
+    transform: translateX(56em);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+@keyframes wstack-ui-knob {
+  0%,
+  57% {
+    transform: translateX(0);
+  }
+  64%,
+  92% {
+    transform: translateX(28em);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+
+/* Cookie banner and preferences panel: a short rise on open. */
+@keyframes consent-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .consent-in {
+    animation: consent-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 }

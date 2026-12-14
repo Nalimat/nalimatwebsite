@@ -9,6 +9,8 @@ import InsightsPage from "@/pages/InsightsPage";
 import InsightPage from "@/pages/InsightPage";
 import CareersPage from "@/pages/CareersPage";
 import ContactPage from "@/pages/ContactPage";
+import PrivacyPage from "@/pages/PrivacyPage";
+import CookiePolicyPage from "@/pages/CookiePolicyPage";
 import NotFoundPage from "@/pages/NotFoundPage";
 
 /** Routes (formerly the src/app directory). Keep in sync with src/routes.ts. */
@@ -25,6 +27,8 @@ export function App() {
         <Route path="insights/:slug" element={<InsightPage />} />
         <Route path="careers" element={<CareersPage />} />
         <Route path="contact" element={<ContactPage />} />
+        <Route path="privacy" element={<PrivacyPage />} />
+        <Route path="cookies" element={<CookiePolicyPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

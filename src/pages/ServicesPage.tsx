@@ -2,7 +2,7 @@ import { services } from "@/content/services";
 import { PageHeader } from "@/components/sections/PageHeader";
 import { ProcessTimeline } from "@/components/sections/ProcessTimeline";
 import { ServiceList } from "@/components/sections/ServiceList";
-import { TechStack } from "@/components/sections/TechStack";
+import { TechExpertise } from "@/components/sections/home/TechExpertise";
 import { CtaBand } from "@/components/sections/CtaBand";
 import { Section, SectionHeading } from "@/components/ui/Section";
 import { ButtonLink } from "@/components/ui/Button";
@@ -46,9 +46,11 @@ export default function ServicesPage() {
         </div>
       </Section>
 
-      <Section labelledBy="tech-title">
-        <SectionHeading id="tech-title" eyebrow="Technology" title="Technology we work with" />
-        <TechStack tone="light" />
+      {/* Same scroll sequence and 3D stack as the homepage. overflow-clip instead of the navy stage's overflow-hidden, so it can stay pinned. */}
+      <Section id="technology" tone="navy" labelledBy="tech-title" className="overflow-clip!">
+        <TechExpertise
+          header={<SectionHeading id="tech-title" tone="dark" eyebrow="Technology" title="Technology we work with" />}
+        />
       </Section>
 
       <CtaBand />

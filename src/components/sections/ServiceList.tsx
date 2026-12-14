@@ -91,11 +91,11 @@ export function ServiceList({
         >
           <div
             className={cn(
-              "grid-lines-light rounded-[1.25rem] bg-canvas px-6 pt-8 pb-5 sm:px-12 lg:col-span-6",
+              "wstack-panel overflow-hidden rounded-[1.25rem] px-6 pt-8 pb-5 sm:px-12 lg:col-span-6",
               i % 2 === 1 && "lg:order-2",
             )}
           >
-            <ServiceArt slug={s.slug} />
+            <ServiceArt slug={s.slug} animated />
           </div>
           <div className={cn("px-4 pb-6 sm:px-6 lg:col-span-6 lg:py-6", i % 2 === 1 ? "lg:order-1 lg:pl-8" : "lg:pr-10")}>
             <p className="eyebrow text-accent-ink">Service {number(i)}</p>
@@ -152,14 +152,14 @@ function CompactServices({ services, header }: { services: Service[]; header?: R
 
 function ServiceGrid({ services }: { services: Service[] }) {
   return (
-    <ul className="reveal-stagger grid gap-5 sm:grid-cols-2">
+    <ul className="services-breakout reveal-stagger grid gap-5 sm:grid-cols-2">
       {services.map((s, i) => (
         <li
           key={s.slug}
           className="spotlight group relative flex flex-col overflow-hidden rounded-[1.5rem] border border-line bg-surface p-3 transition-[transform,box-shadow,border-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-navy/20 hover:shadow-[0_28px_50px_-34px_rgb(16_36_58/0.55)] motion-reduce:transform-none"
         >
-          <div className="grid-lines-light rounded-[1.1rem] bg-canvas px-6 pt-6 pb-3 sm:px-10">
-            <ServiceArt slug={s.slug} />
+          <div className="wstack-panel overflow-hidden rounded-[1.1rem] px-6 pt-6 pb-3 sm:px-10">
+            <ServiceArt slug={s.slug} animated />
           </div>
           <div className="flex flex-1 flex-col px-4 pt-6 pb-4 sm:px-5">
             <p className="eyebrow text-accent-ink">{number(i)}</p>
@@ -213,7 +213,7 @@ function ServiceRow({ services, header }: { services: Service[]; header?: React.
   return (
     <>
       {header}
-      <ul ref={stage} className="grid">
+      <ul ref={stage} className="services-breakout grid">
         {services.map((s, i) => (
           <RowCard key={s.slug} service={s} index={i} count={services.length} e={e} rowW={rowW} />
         ))}
@@ -251,9 +251,9 @@ function RowCard({
       style={{ width, x, boxShadow, zIndex: count - i }}
       className="spotlight group relative flex flex-col justify-self-start overflow-hidden rounded-[1.5rem] border border-line bg-surface p-3 transition-[border-color] duration-500 [grid-area:1/1] hover:border-navy/20"
     >
-      <div className="grid-lines-light rounded-[1.1rem] bg-canvas pt-6 pb-3">
+      <div className="wstack-panel overflow-hidden rounded-[1.1rem] pt-6 pb-3">
         <motion.div className="mx-auto" style={{ width: artW }}>
-          <ServiceArt slug={s.slug} />
+          <ServiceArt slug={s.slug} animated />
         </motion.div>
       </div>
       <motion.div className="flex flex-1 flex-col px-3 pt-6 pb-4" style={{ width: textW }}>

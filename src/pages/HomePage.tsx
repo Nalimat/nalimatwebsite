@@ -84,7 +84,7 @@ export default function HomePage() {
       </Section>
 
       {/* Services */}
-      <Section id="services" tone="cream" labelledBy="services-title">
+      <Section id="services" tone="studio" labelledBy="services-title">
         <ServiceList
           services={services}
           header={

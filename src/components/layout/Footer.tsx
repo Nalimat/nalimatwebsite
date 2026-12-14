@@ -3,7 +3,7 @@ import { contactDetails, footerNav, site } from "@/content/site";
 import { services } from "@/content/services";
 import { Container } from "@/components/ui/Container";
 import { ButtonLink } from "@/components/ui/Button";
-import { analyticsEnabled, resetConsent } from "@/lib/analytics";
+import { openCookieSettings } from "@/lib/consent";
 import { Logo } from "./Logo";
 
 const socialLabels: Record<keyof typeof site.social, string> = {
@@ -84,11 +84,15 @@ export function Footer() {
             <p>
               © <CopyrightYear /> {site.name}. All rights reserved.
             </p>
-            {analyticsEnabled && (
-              <button type="button" onClick={resetConsent} className={linkClass}>
-                Cookie settings
-              </button>
-            )}
+            <Link href="/privacy" className={linkClass}>
+              Privacy policy
+            </Link>
+            <Link href="/cookies" className={linkClass}>
+              Cookie policy
+            </Link>
+            <button type="button" onClick={openCookieSettings} className={linkClass}>
+              Cookie settings
+            </button>
           </div>
           {socials.length > 0 && (
             <ul className="flex gap-5">
@@ -103,6 +107,31 @@ export function Footer() {
           )}
         </Container>
       </div>
+
+      {/* Oversized company name closing the page (decorative: the name is already in the footer). */}
+      <Container className="pointer-events-none pt-2 pb-24 select-none sm:pb-28">
+        <svg aria-hidden="true" viewBox="0 0 1000 158" className="footer-wordmark block h-auto w-full">
+          <defs>
+            <linearGradient id="footer-wordmark-fill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#ffffff" stopOpacity="0.92" />
+              <stop offset="0.85" stopColor="#ffffff" stopOpacity="0.12" />
+            </linearGradient>
+          </defs>
+          <text
+            x="0"
+            y="150"
+            textLength="944"
+            lengthAdjust="spacingAndGlyphs"
+            fontSize="204"
+            fontWeight="700"
+            letterSpacing="-6"
+            fill="url(#footer-wordmark-fill)"
+          >
+            NALIMAT
+          </text>
+          <rect x="962" y="112" width="38" height="38" rx="7" fill="#F06020" />
+        </svg>
+      </Container>
     </footer>
   );
 }

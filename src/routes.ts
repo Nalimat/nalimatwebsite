@@ -21,6 +21,8 @@ const pages: SitemapEntry[] = [
   { path: "/insights", priority: 0.6, changeFrequency: "weekly", listed: insights.length > 0 },
   { path: "/careers", priority: 0.6, changeFrequency: "monthly" },
   { path: "/contact", priority: 0.8, changeFrequency: "yearly" },
+  { path: "/privacy", priority: 0.3, changeFrequency: "yearly" },
+  { path: "/cookies", priority: 0.3, changeFrequency: "yearly" },
 ];
 
 /** Every URL that is prerendered to static HTML; all but `listed: false` go in sitemap.xml. */

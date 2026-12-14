@@ -2,12 +2,13 @@ import { cn } from "@/lib/cn";
 import { Container } from "./Container";
 import { SplitReveal } from "./SplitReveal";
 
-type Tone = "canvas" | "surface" | "cream" | "navy";
+type Tone = "canvas" | "surface" | "cream" | "studio" | "navy";
 
 const tones: Record<Tone, string> = {
   canvas: "bg-canvas text-navy",
   surface: "bg-surface text-navy",
   cream: "surface-cream text-navy",
+  studio: "surface-studio text-navy",
   navy: "stage-dark relative isolate overflow-hidden bg-navy text-white",
 };
 

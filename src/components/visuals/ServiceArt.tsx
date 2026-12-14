@@ -1,4 +1,8 @@
 import { cn } from "@/lib/cn";
+import { DesignStack3D } from "@/components/visuals/stack3d/DesignStack3D";
+import { MobileStack3D } from "@/components/visuals/stack3d/MobileStack3D";
+import { SoftwareStack3D } from "@/components/visuals/stack3d/SoftwareStack3D";
+import { WebStack3D } from "@/components/visuals/stack3d/WebStack3D";
 
 /**
  * Editorial illustrations for the four services (original SVG, brand
@@ -172,7 +176,25 @@ const arts: Record<string, () => React.ReactElement> = {
   "ui-ux-product-design": DesignArt,
 };
 
-export function ServiceArt({ slug, className }: { slug: string; className?: string }) {
+/** Animated 3D versions, shown where `animated` is set (homepage cards and Services page rows). */
+const animatedArts: Record<string, () => React.ReactElement> = {
+  "website-development": WebStack3D,
+  "mobile-applications": MobileStack3D,
+  "business-software": SoftwareStack3D,
+  "ui-ux-product-design": DesignStack3D,
+};
+
+export function ServiceArt({
+  slug,
+  className,
+  animated = false,
+}: {
+  slug: string;
+  className?: string;
+  animated?: boolean;
+}) {
+  const Animated = animated ? animatedArts[slug] : undefined;
+  if (Animated) return <Animated />;
   const Art = arts[slug];
   if (!Art) return null;
   return (
