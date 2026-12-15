@@ -1,6 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { AlertCircle, ArrowUp, RotateCcw, Square, X } from "lucide-react";
+import { AlertCircle, ArrowUp, RotateCcw, Square, X, Hand } from "lucide-react";
 import { AiMark } from "./AiMark";
 import { CopyButton, Markdown } from "./Markdown";
 import { useChat, type UIMessage } from "./useChat";
@@ -14,7 +14,7 @@ const quickPrompts: { label: string; text?: string }[] = [
   { label: "Tell me about Invoicy", text: "Tell me about Invoicy." },
   { label: "Tell me about Studata", text: "Tell me about Studata." },
   { label: "Help me start a project", text: "I'd like to start a project with NALIMAT. Can you help me plan it?" },
-  { label: "Ask me anything" },
+  { label: "How do I contact you?", text: "How can I contact NALIMAT?" },
 ];
 
 const MAX_INPUT_HEIGHT = 140;
@@ -162,8 +162,8 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose: (
         >
           {/* Header */}
           <header className="flex shrink-0 items-center gap-3 bg-navy px-4 py-3 text-white max-sm:pt-[max(0.75rem,env(safe-area-inset-top))]">
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white/[0.08] ring-1 ring-white/10">
-              <AiMark tile={false} className="h-7 w-7 text-white" />
+            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-white/[0.08] ring-1 ring-white/10">
+              <AiMark tile={false} animated thinking={pending} className="h-9 w-9" />
             </span>
             <div className="min-w-0 flex-1">
               <h2 id={titleId} className="text-base leading-tight font-semibold tracking-tight">
@@ -254,7 +254,7 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose: (
             onSubmit={onSubmit}
             className="shrink-0 border-t border-line bg-surface px-3 pt-3 pb-2 max-sm:pb-[max(0.5rem,env(safe-area-inset-bottom))]"
           >
-            <div className="flex items-end gap-2 rounded-2xl border border-line bg-canvas px-3 py-2 transition-colors focus-within:border-navy/40">
+            <div className="flex items-end gap-2 rounded-2xl border border-line bg-canvas px-3 py-2 transition-[border-color,box-shadow] focus-within:border-navy focus-within:shadow-[0_0_0_3px_rgb(200_75_18/0.35)]">
               <label htmlFor={`${titleId}-input`} className="sr-only">
                 Message Nalimat AI
               </label>
@@ -268,7 +268,7 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose: (
                   resize();
                 }}
                 onKeyDown={onKeyDown}
-                placeholder={started ? "Ask a follow-up…" : "Ask Nalimat AI anything…"}
+                placeholder={started ? "Ask another question…" : "Ask about NALIMAT…"}
                 aria-describedby={`${titleId}-hint`}
                 aria-invalid={tooLong || undefined}
                 enterKeyHint="send"
@@ -306,10 +306,18 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose: (
 function Welcome({ onPrompt, disabled }: { onPrompt: (p: (typeof quickPrompts)[number]) => void; disabled: boolean }) {
   return (
     <div className="flex min-h-full flex-col justify-end">
-      <AiMark className="h-12 w-12" />
-      <p className="mt-4 text-xl leading-snug font-semibold tracking-tight">Hi! I'm Nalimat AI.</p>
+      <div className="relative w-fit">
+        <AiMark animated className="h-20 w-20 drop-shadow-[0_14px_24px_rgb(16_36_58/0.3)]" />
+        <Hand
+          aria-hidden
+          size={22}
+          strokeWidth={2.2}
+          className="absolute -top-1 -right-4 origin-bottom-left animate-[robo-wave_2.4s_ease-in-out_0.4s_2] text-accent motion-reduce:animate-none"
+        />
+      </div>
+      <p className="mt-4 text-xl leading-snug font-semibold tracking-tight">Hi! I'm Nalimat AI, your robot guide.</p>
       <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-muted">
-        Ask me about our company, products, services, or anything else you'd like to know.
+        Ask me anything about NALIMAT Technology: our company, services, products, process, or how to start a project.
       </p>
       <ul className="mt-6 flex flex-wrap gap-2" aria-label="Suggested questions">
         {quickPrompts.map((p) => (
@@ -355,7 +363,7 @@ function Message({ message }: { message: UIMessage }) {
   const streaming = message.status === "streaming";
   return (
     <div className="flex gap-3">
-      <AiMark className="mt-0.5 h-7 w-7 shrink-0" />
+      <AiMark animated={streaming} thinking={streaming} className="mt-0.5 h-8 w-8 shrink-0" />
       <div className="min-w-0 flex-1">
         <span className="sr-only">Nalimat AI: </span>
         {streaming && !message.content ? (

@@ -69,7 +69,7 @@ function Banner({ onClose }: { onClose: () => void }) {
           onClick={onClose}
           aria-label="Close. Non-essential cookies stay off."
           title="Close (non-essential cookies stay off)"
-          className="-mt-1 -mr-1.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-navy/5 hover:text-navy"
+          className="-mt-1.5 -mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-navy/5 hover:text-navy"
         >
           <X size={18} aria-hidden />
         </button>
@@ -167,7 +167,7 @@ function Preferences({ analytics: initial }: { analytics: boolean }) {
             type="button"
             onClick={closeCookieSettings}
             aria-label="Close without saving"
-            className="-mt-1 -mr-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-navy/5 hover:text-navy"
+            className="-mt-1.5 -mr-2.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-navy/5 hover:text-navy"
           >
             <X size={20} aria-hidden />
           </button>

@@ -3,7 +3,9 @@
  * the model or vendor can change without touching the endpoint or the widget.
  *
  * Configuration (server environment only, never VITE_-prefixed):
- *   AI_PROVIDER   "anthropic" (default; the only provider so far).
+ *   AI_PROVIDER   "anthropic" or "website". Default: anthropic when
+ *                 ANTHROPIC_API_KEY is set, otherwise "website" (built-in
+ *                 answers from the site content; no AI service or key).
  *   AI_MODEL      Model ID. Default: claude-opus-5-5.
  *   AI_EFFORT     low | medium | high. Default: low (chat answers).
  *   AI_MAX_TOKENS Output cap per answer. Default: 8000.
@@ -51,7 +53,9 @@ let cached: { key: string; provider: ChatProvider } | undefined;
 
 /** Returns the configured provider, created once per server instance. */
 export async function getChatProvider(): Promise<ChatProvider> {
-  const name = (process.env.AI_PROVIDER || "anthropic").trim().toLowerCase();
+  const name = (process.env.AI_PROVIDER || (process.env.ANTHROPIC_API_KEY?.trim() ? "anthropic" : "website"))
+    .trim()
+    .toLowerCase();
   const key = `${name}|${process.env.AI_MODEL ?? ""}|${process.env.AI_EFFORT ?? ""}|${process.env.AI_MAX_TOKENS ?? ""}`;
   if (cached?.key === key) return cached.provider;
 
@@ -60,6 +64,11 @@ export async function getChatProvider(): Promise<ChatProvider> {
     case "anthropic": {
       const { createAnthropicProvider } = await import("./providers/anthropic");
       provider = createAnthropicProvider();
+      break;
+    }
+    case "website": {
+      const { createWebsiteProvider } = await import("./providers/website");
+      provider = createWebsiteProvider();
       break;
     }
     default:

@@ -4,7 +4,7 @@ import { ProcessTimeline } from "@/components/sections/ProcessTimeline";
 import { ServiceList } from "@/components/sections/ServiceList";
 import { TechExpertise } from "@/components/sections/home/TechExpertise";
 import { CtaBand } from "@/components/sections/CtaBand";
-import { Section, SectionHeading } from "@/components/ui/Section";
+import { Section, SectionHeading, StageBackdrop } from "@/components/ui/Section";
 import { ButtonLink } from "@/components/ui/Button";
 import { pageMetadata, servicesJsonLd } from "@/lib/seo";
 import { Seo } from "@/components/layout/Seo";
@@ -47,7 +47,13 @@ export default function ServicesPage() {
       </Section>
 
       {/* Same scroll sequence and 3D stack as the homepage. overflow-clip instead of the navy stage's overflow-hidden, so it can stay pinned. */}
-      <Section id="technology" tone="navy" labelledBy="tech-title" className="overflow-clip!">
+      <Section
+        id="technology"
+        tone="navy"
+        labelledBy="tech-title"
+        className="overflow-clip!"
+        backdrop={<StageBackdrop grid={false} />}
+      >
         <TechExpertise
           header={<SectionHeading id="tech-title" tone="dark" eyebrow="Technology" title="Technology we work with" />}
         />

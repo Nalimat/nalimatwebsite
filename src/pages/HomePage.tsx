@@ -5,14 +5,14 @@ import { Marquee } from "@/components/sections/home/Marquee";
 import { Overview } from "@/components/sections/home/Overview";
 import { ProductCard, ProductsPending } from "@/components/sections/ProductCard";
 import { ServiceList } from "@/components/sections/ServiceList";
-import { IndustryGrid } from "@/components/sections/IndustryGrid";
+import { IndustryExplorer } from "@/components/sections/home/IndustryExplorer";
 import { ProcessTimeline } from "@/components/sections/ProcessTimeline";
 import { TechExpertise } from "@/components/sections/home/TechExpertise";
-import { CaseStudies } from "@/components/sections/CaseStudies";
+import { Showreel } from "@/components/sections/home/Showreel";
+import { ScrollHeading, WhyBackdrop, WhyReasons } from "@/components/sections/home/WhyReasons";
 import { CtaBand } from "@/components/sections/CtaBand";
-import { Eyebrow, Section, SectionHeading } from "@/components/ui/Section";
+import { Eyebrow, Section, SectionHeading, StageBackdrop } from "@/components/ui/Section";
 import { ButtonLink } from "@/components/ui/Button";
-import { SplitReveal } from "@/components/ui/SplitReveal";
 import { ParallaxLayer } from "@/components/ui/ParallaxLayer";
 import { cn } from "@/lib/cn";
 import { featuredProducts } from "@/content/products";
@@ -103,43 +103,43 @@ export default function HomePage() {
         />
       </Section>
 
-      {/* Why NALIMAT and Our Process */}
-      <Section id="why-nalimat" labelledBy="why-title">
+      {/* Showreel */}
+      <Showreel />
+
+      {/* Why NALIMAT: navy section over a drifting photo; reasons are revealed by a light scan. */}
+      <Section
+        id="why-nalimat"
+        tone="navy"
+        labelledBy="why-title"
+        className="overflow-clip!"
+        backdrop={<WhyBackdrop />}
+      >
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <div className="lg:sticky lg:top-28">
-              <Eyebrow>Why NALIMAT</Eyebrow>
-              <h2 id="why-title" className="mt-5 text-h2">
-                <SplitReveal text="Why Choose NALIMAT?" />
+              <Eyebrow tone="dark">Why NALIMAT</Eyebrow>
+              <h2 id="why-title" className="mt-5 text-h2 text-white">
+                <ScrollHeading text="Why Choose NALIMAT?" accent={["NALIMAT"]} />
               </h2>
             </div>
           </div>
-          <ol className="reveal-stagger divide-y divide-line border-y border-line lg:col-span-8">
-            {reasons.map((r, i) => (
-              <li key={r.title} className="group grid gap-2 py-7 sm:grid-cols-[4.5rem_1fr] sm:gap-6">
-                <span className="font-mono text-sm font-semibold text-accent-ink sm:pt-1">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <div>
-                  <h3 className="text-[1.375rem] leading-snug font-semibold tracking-tight transition-colors duration-300 group-hover:text-accent-ink">
-                    {r.title}
-                  </h3>
-                  <p className="mt-2 max-w-xl text-muted">{r.body}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-
-        <div className="mt-20 rounded-[1.75rem] border border-line bg-surface px-6 py-10 sm:px-10 lg:px-12 lg:py-14">
-          <Eyebrow>Our process</Eyebrow>
-          <h3 className="mt-4 mb-10 text-[1.75rem] leading-tight font-semibold tracking-tight lg:mb-14">Our Process</h3>
-          <ProcessTimeline stepHeading="h4" />
+          <div className="lg:col-span-8">
+            <WhyReasons reasons={reasons} />
+          </div>
         </div>
       </Section>
 
-      {/* Who we work with */}
-      <Section id="industries" tone="cream" labelledBy="industries-title">
+      {/* Our Process */}
+      <Section id="process" labelledBy="process-title">
+        <Eyebrow>Our process</Eyebrow>
+        <h2 id="process-title" className="mt-4 mb-10 text-[1.75rem] leading-tight font-semibold tracking-tight lg:mb-14">
+          Our Process
+        </h2>
+        <ProcessTimeline stepHeading="h3" />
+      </Section>
+
+      {/* Who we work with: solid soft blue (a light tint of the logo blue). */}
+      <Section id="industries" labelledBy="industries-title" className="bg-[#eaf0fd]!">
         <SectionHeading
           id="industries-title"
           eyebrow="Who we work with"
@@ -151,12 +151,18 @@ export default function HomePage() {
             </ButtonLink>
           }
         />
-        <IndustryGrid industries={industries} />
+        <IndustryExplorer industries={industries} />
       </Section>
 
       {/* Technology */}
       {/* overflow-clip instead of the navy stage's overflow-hidden, so the sequence can stay pinned. */}
-      <Section id="technology" tone="navy" labelledBy="tech-title" className="overflow-clip!">
+      <Section
+        id="technology"
+        tone="navy"
+        labelledBy="tech-title"
+        className="overflow-clip!"
+        backdrop={<StageBackdrop grid={false} />}
+      >
         <TechExpertise
           header={
             <SectionHeading
@@ -168,17 +174,6 @@ export default function HomePage() {
             />
           }
         />
-      </Section>
-
-      {/* Case studies */}
-      <Section id="work" labelledBy="work-title">
-        <SectionHeading
-          id="work-title"
-          eyebrow="Our work"
-          title="Selected work"
-          intro="Projects we have delivered for clients, described with their permission."
-        />
-        <CaseStudies />
       </Section>
 
       <CtaBand />

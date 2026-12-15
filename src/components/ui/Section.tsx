@@ -47,11 +47,13 @@ export function Section({
 }
 
 /** Decorative backdrop for navy stages: faint grid fading out, with a soft orange glow. */
-export function StageBackdrop({ glow = "right" }: { glow?: "right" | "left" | "center" }) {
+export function StageBackdrop({ glow = "right", grid = true }: { glow?: "right" | "left" | "center"; grid?: boolean }) {
   const pos = { right: "75% 0%", left: "15% 10%", center: "50% 0%" }[glow];
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-      <div className="grid-lines absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black_20%,transparent_75%)]" />
+      {grid && (
+        <div className="grid-lines absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black_20%,transparent_75%)]" />
+      )}
       <div
         className="absolute inset-0"
         style={{ background: `radial-gradient(42rem 26rem at ${pos}, rgb(240 96 32 / 0.16), transparent 70%)` }}

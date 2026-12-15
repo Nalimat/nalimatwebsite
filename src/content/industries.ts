@@ -13,6 +13,8 @@ export type Industry = {
   name: string;
   icon: LucideIcon;
   summary: string;
+  /** Short tags for the homepage explorer, taken from the summary wording. */
+  focus: string[];
   needs: string[];
   active: boolean;
 };
@@ -23,6 +25,7 @@ const allIndustries: Industry[] = [
     name: "Retail Shops & Stores",
     icon: ShoppingBag,
     summary: "Billing tools, websites, digital catalogues and practical business solutions.",
+    focus: ["Billing tools", "Websites", "Digital catalogues", "Business solutions"],
     needs: [],
     active: true,
   },
@@ -31,6 +34,7 @@ const allIndustries: Industry[] = [
     name: "Small Businesses",
     icon: Store,
     summary: "Custom websites, applications and digital tools to improve daily operations.",
+    focus: ["Custom websites", "Applications", "Digital tools"],
     needs: [],
     active: true,
   },
@@ -39,6 +43,7 @@ const allIndustries: Industry[] = [
     name: "Growing Companies",
     icon: TrendingUp,
     summary: "Digital platforms, management tools and custom software to support growth.",
+    focus: ["Digital platforms", "Management tools", "Custom software"],
     needs: [],
     active: true,
   },
@@ -47,6 +52,7 @@ const allIndustries: Industry[] = [
     name: "Schools & Educational Institutions",
     icon: GraduationCap,
     summary: "Student monitoring, digital management and education technology.",
+    focus: ["Student monitoring", "Digital management", "Education technology"],
     needs: [],
     active: true,
   },

@@ -28,6 +28,8 @@
   --color-muted: #657080; /* Muted Text: 4.8:1 on warm white, 5.0:1 on white */
   --color-muted-on-cream: #5e6877; /* 4.6:1 on cream */
   --color-on-navy: #ddd3c2;
+  --color-brand: #0041f2; /* Logo Blue: the disc behind the "Li" monogram */
+  --color-brand-light: #1a7bff; /* Logo Blue highlight */
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
@@ -73,6 +75,14 @@
     line-height: 1.65;
     font-feature-settings: "cv11", "ss01";
     text-rendering: optimizeLegibility;
+  }
+
+  /* Tailwind v4 leaves buttons on the default arrow; clickable things get the hand. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary,
+  label[for] {
+    cursor: pointer;
   }
 
   ::selection {
@@ -389,6 +399,34 @@
   animation: aurora-b 22s ease-in-out infinite;
 }
 
+/* Footer divider: a soft orange light sweeping along the line (motion only). */
+.beam-line {
+  position: relative;
+  height: 1px;
+  overflow: hidden;
+  background: rgb(255 255 255 / 0.1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .beam-line::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 28%;
+    background: linear-gradient(90deg, transparent, rgb(240 96 32 / 0.9), rgb(242 232 213 / 0.8), transparent);
+    animation: beam-sweep 7s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  }
+}
+
+@keyframes beam-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(460%);
+  }
+}
+
 /* Light pulses travelling along SVG connector paths (CSS motion path). */
 @keyframes travel {
   from {
@@ -424,6 +462,11 @@
 }
 
 /* Brand ticker. */
+@keyframes industry-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
 @keyframes marquee {
   to {
     transform: translate3d(-50%, 0, 0);
@@ -457,6 +500,59 @@
 .enter-slide {
   animation: enter-slide 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+/*
+ * Hero "lens" entrance: text starts oversized and blurred, then shrinks into
+ * place while coming into focus, like a camera pulling focus.
+ * - .lens-in:       full effect, fades in (headline, label, buttons).
+ * - .lens-in-solid: never transparent, for the LCP paragraph.
+ */
+.lens-in {
+  animation: lens-in 1.15s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.lens-in-soft {
+  animation: lens-in-soft 0.95s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.lens-in-solid {
+  animation: lens-in-solid 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes lens-in {
+  0% {
+    opacity: 0;
+    transform: scale(1.4);
+    filter: blur(16px);
+    letter-spacing: 0.04em;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+@keyframes lens-in-soft {
+  0% {
+    opacity: 0;
+    transform: scale(1.18);
+    filter: blur(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+@keyframes lens-in-solid {
+  0% {
+    transform: scale(1.12);
+    filter: blur(8px);
+  }
+  100% {
+    transform: none;
+    filter: blur(0);
+  }
+}
 @keyframes split-rise {
   from {
     transform: translateY(110%);
@@ -471,6 +567,120 @@
 @keyframes enter-slide {
   from {
     transform: translateY(18px);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Nalimat AI robot (AiMark with `animated`): gentle bob, pulsing antenna
+ * light, a blink every few seconds and an occasional glance. `.robo-thinking`
+ * makes the eyes scan side to side while an answer is written.
+ * ------------------------------------------------------------------------- */
+.robo .robo-body {
+  transform-box: view-box;
+  transform-origin: 50% 100%;
+  animation: robo-bob 3.2s ease-in-out infinite;
+}
+.robo .robo-light {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: robo-light 1.8s ease-in-out infinite;
+}
+.robo .robo-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: robo-blink 4.6s ease-in-out infinite;
+}
+.robo .robo-eyes {
+  animation: robo-glance 9s ease-in-out infinite;
+}
+.robo-thinking .robo-eyes {
+  animation: robo-scan 0.9s ease-in-out infinite alternate;
+}
+.robo-thinking .robo-light {
+  animation-duration: 0.6s;
+}
+
+@keyframes robo-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-2.5px) rotate(-2deg);
+  }
+}
+@keyframes robo-light {
+  0%,
+  100% {
+    opacity: 1;
+    filter: drop-shadow(0 0 1px rgb(240 96 32 / 0.6));
+  }
+  50% {
+    opacity: 0.55;
+    filter: drop-shadow(0 0 5px rgb(240 96 32 / 0.95));
+  }
+}
+@keyframes robo-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes robo-glance {
+  0%,
+  30%,
+  100% {
+    transform: translateX(0);
+  }
+  36%,
+  46% {
+    transform: translateX(-2.5px);
+  }
+  52%,
+  62% {
+    transform: translateX(2.5px);
+  }
+  68% {
+    transform: translateX(0);
+  }
+}
+@keyframes robo-scan {
+  from {
+    transform: translateX(-3px);
+  }
+  to {
+    transform: translateX(3px);
+  }
+}
+
+/* Greeting bubble beside the chat button. */
+@keyframes robo-hello {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes robo-wave {
+  0%,
+  60%,
+  100% {
+    transform: rotate(0deg);
+  }
+  10%,
+  30% {
+    transform: rotate(16deg);
+  }
+  20%,
+  40% {
+    transform: rotate(-10deg);
   }
 }
 
@@ -493,6 +703,11 @@
   .anim-marquee,
   .aurora-a,
   .aurora-b,
+  .robo .robo-body,
+  .robo .robo-light,
+  .robo .robo-eye,
+  .robo .robo-eyes,
+  .robo-thinking .robo-eyes,
   .glow-border::after {
     animation: none !important;
   }
@@ -504,9 +719,13 @@
   /* Word-by-word headings and load-time entrances: shown in place. */
   .split-word,
   .enter-rise,
-  .enter-slide {
+  .enter-slide,
+  .lens-in,
+  .lens-in-soft,
+  .lens-in-solid {
     transform: none !important;
     opacity: 1 !important;
+    filter: none !important;
     animation: none !important;
   }
 

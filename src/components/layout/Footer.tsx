@@ -4,6 +4,7 @@ import { services } from "@/content/services";
 import { Container } from "@/components/ui/Container";
 import { ButtonLink } from "@/components/ui/Button";
 import { openCookieSettings } from "@/lib/consent";
+import { FooterWordmark } from "./FooterWordmark";
 import { Logo } from "./Logo";
 
 const socialLabels: Record<keyof typeof site.social, string> = {
@@ -22,18 +23,29 @@ export function Footer() {
 
   return (
     <footer className="stage-dark relative isolate overflow-hidden bg-navy text-on-navy">
-      <div
-        aria-hidden
-        className="grid-lines pointer-events-none absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,black,transparent_70%)]"
-      />
 
-      {/* Brand statement */}
-      <Container className="flex flex-col gap-8 border-b border-white/10 pt-16 pb-12 lg:flex-row lg:items-end lg:justify-between lg:pt-20">
-        <p className="max-w-2xl text-h2 text-white">{site.tagline}</p>
-        <ButtonLink href="/contact?topic=project" size="lg" className="self-start lg:self-auto">
-          Start a project
-        </ButtonLink>
-      </Container>
+      {/* Brand statement, over two slowly drifting colour glows */}
+      <div className="relative isolate">
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+          <div className="aurora-a absolute -top-24 right-[-6%] h-[26rem] w-[34rem] rounded-full bg-[radial-gradient(closest-side,rgb(240_96_32/0.32),transparent)] blur-2xl" />
+          <div className="aurora-b absolute -top-16 left-[-8%] h-[24rem] w-[38rem] rounded-full bg-[radial-gradient(closest-side,rgb(60_116_176/0.35),transparent)] blur-2xl" />
+        </div>
+        <Container className="flex flex-col gap-8 pt-16 pb-12 lg:flex-row lg:items-end lg:justify-between lg:pt-24 lg:pb-16">
+          <p className="max-w-3xl text-h2 text-white">
+            <Tagline text={site.tagline} />
+          </p>
+          <ButtonLink
+            href="/contact?topic=project"
+            size="lg"
+            className="self-start shadow-[0_14px_40px_-12px_rgb(240_96_32/0.7)] lg:self-auto"
+          >
+            Start a project
+          </ButtonLink>
+        </Container>
+        <Container>
+          <div aria-hidden className="beam-line" />
+        </Container>
+      </div>
 
       <Container className="grid gap-12 py-14 lg:grid-cols-12">
         <div className="lg:col-span-4">
@@ -108,31 +120,25 @@ export function Footer() {
         </Container>
       </div>
 
-      {/* Oversized company name closing the page (decorative: the name is already in the footer). */}
-      <Container className="pointer-events-none pt-2 pb-24 select-none sm:pb-28">
-        <svg aria-hidden="true" viewBox="0 0 1000 158" className="footer-wordmark block h-auto w-full">
-          <defs>
-            <linearGradient id="footer-wordmark-fill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#ffffff" stopOpacity="0.92" />
-              <stop offset="0.85" stopColor="#ffffff" stopOpacity="0.12" />
-            </linearGradient>
-          </defs>
-          <text
-            x="0"
-            y="150"
-            textLength="944"
-            lengthAdjust="spacingAndGlyphs"
-            fontSize="204"
-            fontWeight="700"
-            letterSpacing="-6"
-            fill="url(#footer-wordmark-fill)"
-          >
-            NALIMAT
-          </text>
-          <rect x="962" y="112" width="38" height="38" rx="7" fill="#F06020" />
-        </svg>
+      {/* Oversized company name closing the page; rises into place as the page ends. */}
+      <Container className="pt-2 pb-24 sm:pb-28">
+        <FooterWordmark />
       </Container>
     </footer>
+  );
+}
+
+/** The tagline with its key word ("simplifies") picked out in an orange gradient. */
+function Tagline({ text }: { text: string }) {
+  const match = /\bsimplifies\b/i.exec(text);
+  if (!match) return <>{text}</>;
+  const i = match.index;
+  return (
+    <>
+      {text.slice(0, i)}
+      <span className="bg-gradient-to-r from-accent to-[#f6a06a] bg-clip-text text-transparent">{match[0]}</span>
+      {text.slice(i + match[0].length)}
+    </>
   );
 }
 
