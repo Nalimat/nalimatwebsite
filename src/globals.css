@@ -1,6 +1,21 @@
 @import "tailwindcss";
 
 /*
+ * Chat window layout (components/chat). `chat-full`: phones, upright or on
+ * their side, where the chat fills the screen. `chat-window`: everything else.
+ */
+@custom-variant chat-full {
+  @media (max-width: 639px), (max-height: 560px) and (pointer: coarse) {
+    @slot;
+  }
+}
+@custom-variant chat-window {
+  @media (min-width: 640px) and (min-height: 561px), (min-width: 640px) and (pointer: fine) {
+    @slot;
+  }
+}
+
+/*
  * Nalimat design tokens: modern retro palette.
  * Deep Navy, Retro Orange, Vintage Cream, Retro Sage, Warm White, White,
  * Soft Border and Muted Text come from the brand palette. The remaining
@@ -462,11 +477,6 @@
 }
 
 /* Brand ticker. */
-@keyframes industry-progress {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
-}
-
 @keyframes marquee {
   to {
     transform: translate3d(-50%, 0, 0);
@@ -570,95 +580,91 @@
   }
 }
 
-/* ---------------------------------------------------------------------------
- * Nalimat AI robot (AiMark with `animated`): gentle bob, pulsing antenna
- * light, a blink every few seconds and an occasional glance. `.robo-thinking`
- * makes the eyes scan side to side while an answer is written.
- * ------------------------------------------------------------------------- */
-.robo .robo-body {
-  transform-box: view-box;
-  transform-origin: 50% 100%;
-  animation: robo-bob 3.2s ease-in-out infinite;
+/*
+ * Nali, the chat assistant's hummingbird (components/chat/Nali.tsx). Transform
+ * and opacity only. Idle: a slow hover. Listening: leans in. Thinking: quick,
+ * shallow wing beats. Responding: calm hover. Error: wings still, dips a little.
+ */
+.nali-bird {
+  animation: nali-hover 3.8s ease-in-out infinite;
+  transition: rotate 0.5s cubic-bezier(0.22, 1, 0.36, 1), translate 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.robo .robo-light {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: robo-light 1.8s ease-in-out infinite;
+.nali-face {
+  transition: opacity 0.25s ease;
 }
-.robo .robo-eye {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: robo-blink 4.6s ease-in-out infinite;
+/* A blink every few seconds while the eye is open and relaxed. */
+.nali-blink {
+  opacity: 0;
 }
-.robo .robo-eyes {
-  animation: robo-glance 9s ease-in-out infinite;
+.nali:is([data-state="idle"], [data-state="listening"]) .nali-blink {
+  animation: nali-blink 5.2s linear 1.8s infinite;
 }
-.robo-thinking .robo-eyes {
-  animation: robo-scan 0.9s ease-in-out infinite alternate;
+.nali-wing-front {
+  transform-origin: 62% 53%;
 }
-.robo-thinking .robo-light {
-  animation-duration: 0.6s;
+.nali-wing-back {
+  transform-origin: 36% 45%;
 }
-
-@keyframes robo-bob {
-  0%,
-  100% {
-    transform: translateY(0) rotate(0deg);
-  }
-  50% {
-    transform: translateY(-2.5px) rotate(-2deg);
-  }
+.nali[data-state="listening"] .nali-bird {
+  rotate: -4deg;
 }
-@keyframes robo-light {
-  0%,
-  100% {
-    opacity: 1;
-    filter: drop-shadow(0 0 1px rgb(240 96 32 / 0.6));
-  }
-  50% {
-    opacity: 0.55;
-    filter: drop-shadow(0 0 5px rgb(240 96 32 / 0.95));
-  }
+.nali[data-state="responding"] .nali-bird {
+  animation-duration: 4.8s;
 }
-@keyframes robo-blink {
-  0%,
-  92%,
-  100% {
-    transform: scaleY(1);
-  }
-  95% {
-    transform: scaleY(0.1);
-  }
+.nali[data-state="error"] .nali-bird {
+  animation-duration: 5.6s;
+  rotate: -2deg;
+  translate: 0 2%;
 }
-@keyframes robo-glance {
-  0%,
-  30%,
-  100% {
-    transform: translateX(0);
-  }
-  36%,
-  46% {
-    transform: translateX(-2.5px);
-  }
-  52%,
-  62% {
-    transform: translateX(2.5px);
-  }
-  68% {
-    transform: translateX(0);
-  }
+.nali[data-state="thinking"] .nali-wing-front {
+  animation: nali-beat-front 0.3s ease-in-out infinite alternate;
 }
-@keyframes robo-scan {
-  from {
-    transform: translateX(-3px);
-  }
-  to {
-    transform: translateX(3px);
-  }
+.nali[data-state="thinking"] .nali-wing-back {
+  animation: nali-beat-back 0.3s ease-in-out infinite alternate;
+}
+.nali-greet[data-state="idle"] .nali-wing-front {
+  animation: nali-greet-front 1.3s ease-in-out 0.45s;
+}
+.nali-greet[data-state="idle"] .nali-wing-back {
+  animation: nali-greet-back 1.3s ease-in-out 0.45s;
+}
+.nali-avatar-hover {
+  scale: 1.06;
+  animation: nali-hover 3.8s ease-in-out infinite;
+}
+.nali-still .nali-bird,
+.nali-still .nali-wing-front,
+.nali-still .nali-wing-back {
+  animation: none !important;
+}
+@keyframes nali-blink {
+  0%, 2.6%, 100% { opacity: 0; }
+  0.6%, 2% { opacity: 1; }
+}
+@keyframes nali-hover {
+  50% { transform: translateY(-3%); }
+}
+@keyframes nali-beat-front {
+  from { transform: rotate(-3deg); }
+  to { transform: rotate(6deg); }
+}
+@keyframes nali-beat-back {
+  from { transform: rotate(3deg); }
+  to { transform: rotate(-5deg); }
+}
+@keyframes nali-greet-front {
+  0%, 100% { transform: none; }
+  25%, 70% { transform: rotate(8deg); }
+  48% { transform: rotate(-3deg); }
+}
+@keyframes nali-greet-back {
+  0%, 100% { transform: none; }
+  25%, 70% { transform: rotate(-6deg); }
+  48% { transform: rotate(3deg); }
 }
 
 /* Greeting bubble beside the chat button. */
-@keyframes robo-hello {
+@keyframes nali-hello {
   0% {
     opacity: 0;
     transform: translateY(8px) scale(0.9);
@@ -668,22 +674,6 @@
     transform: none;
   }
 }
-@keyframes robo-wave {
-  0%,
-  60%,
-  100% {
-    transform: rotate(0deg);
-  }
-  10%,
-  30% {
-    transform: rotate(16deg);
-  }
-  20%,
-  40% {
-    transform: rotate(-10deg);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   [data-reveal],
   [data-reveal] .timeline-line,
@@ -703,11 +693,11 @@
   .anim-marquee,
   .aurora-a,
   .aurora-b,
-  .robo .robo-body,
-  .robo .robo-light,
-  .robo .robo-eye,
-  .robo .robo-eyes,
-  .robo-thinking .robo-eyes,
+  .nali .nali-bird,
+  .nali .nali-wing-front,
+  .nali .nali-wing-back,
+  .nali .nali-blink,
+  .nali-avatar-hover,
   .glow-border::after {
     animation: none !important;
   }
@@ -745,7 +735,7 @@
   );
 }
 
-/* Nalimat AI chat: typing dots and the caret after a streaming answer. */
+/* Nali chat: typing dots and the caret after a streaming answer. */
 @keyframes chat-dot {
   0%, 80%, 100% { opacity: 0.25; transform: translateY(0); }
   40% { opacity: 1; transform: translateY(-3px); }

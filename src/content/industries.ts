@@ -13,7 +13,7 @@ export type Industry = {
   name: string;
   icon: LucideIcon;
   summary: string;
-  /** Short tags for the homepage explorer, taken from the summary wording. */
+  /** Short tags for the homepage cards, taken from the summary wording. */
   focus: string[];
   needs: string[];
   active: boolean;

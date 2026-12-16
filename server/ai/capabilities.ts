@@ -1,5 +1,5 @@
 /**
- * Capability registry: the extension point for connecting Nalimat AI to
+ * Capability registry: the extension point for connecting Nali to
  * NALIMAT products (Invoicy, Studata and future products) later.
  *
  * A capability is an action the assistant may call as a tool, such as

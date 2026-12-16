@@ -8,7 +8,7 @@ import { Seo } from "@/components/layout/Seo";
 const metadata = pageMetadata({
   title: "Privacy Policy",
   description:
-    "How NALIMAT Technology handles the details you share through our website: contact enquiries, the Nalimat AI assistant and optional analytics.",
+    "How NALIMAT Technology handles the details you share through our website: contact enquiries, our AI assistant Nali and optional analytics.",
   path: "/privacy",
   crumb: "Privacy Policy",
 });
@@ -43,9 +43,9 @@ export default function PrivacyPage() {
           marketing.
         </p>
 
-        <h2>The Nalimat AI assistant</h2>
+        <h2>Nali, our AI assistant</h2>
         <p>
-          Messages you type into Nalimat AI are sent to the AI service that powers it (currently Anthropic) so it can
+          Messages you type to Nali are sent to the AI service that powers it (currently Anthropic) so it can
           write an answer. We do not keep a copy of your conversation, and our logs never include what you write. To
           prevent misuse we limit how many messages can be sent; for this we briefly keep a one-way coded form of your
           IP address in memory, not the address itself. Please don&rsquo;t share sensitive personal information in the

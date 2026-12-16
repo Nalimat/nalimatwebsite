@@ -28,7 +28,7 @@ const linkClass = "font-medium text-navy underline decoration-navy/30 underline-
  *
  * The banner is not a modal: the page stays usable. Closing it stores nothing,
  * so non-essential cookies stay off and the visitor is asked again on the next
- * visit. On small screens it sits above the Nalimat AI button; from 768px it
+ * visit. On small screens it sits above the Ask Nali button; from 768px it
  * sits bottom-left, clear of the button on the right.
  */
 export function CookieConsent() {

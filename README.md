@@ -199,14 +199,15 @@ analytics in the privacy policy.
 The original Next.js implementation is preserved at the Git tag `nextjs-final` (commit `60857a0`):
 `git checkout nextjs-final` to inspect it, or `git switch -c nextjs-restore nextjs-final` to work from it.
 
-## Nalimat AI chatbot
+## Nali, the Nalimat AI chatbot
 
-A floating "Ask Nalimat AI" assistant on every page answers questions about the company, services and
+A floating "Ask Nali" assistant on every page answers questions about the company, services and
 products, and general questions, in one conversation.
 
 | Part | Where |
 | --- | --- |
 | Widget (button, chat window, streaming, stop, retry) | `src/components/chat/` (the window loads on first open) |
+| Mascot (images, expressions, states) | `src/components/chat/Nali.tsx`, `public/images/nali/`, `.nali-*` in `src/globals.css` |
 | Request/response format and limits | `src/lib/chat-protocol.ts` |
 | Endpoint: validation, origin check, rate limits | `server/chat.ts`, Vercel Function `api/chat.ts` |
 | Assistant behaviour | `server/ai/instructions.ts` |

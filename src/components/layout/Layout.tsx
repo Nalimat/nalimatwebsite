@@ -74,7 +74,7 @@ export function Layout() {
         <Footer />
         {/* Re-run the one-time section reveal for each page. */}
         <SectionReveal key={pathname} />
-        {/* Nalimat AI: browser only, so the prerendered pages are unchanged. */}
+        {/* Nali, the AI assistant: browser only, so the prerendered pages are unchanged. */}
         <ClientOnly fallback={null}>
           <ChatLauncher />
         </ClientOnly>

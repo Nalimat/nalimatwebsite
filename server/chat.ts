@@ -1,5 +1,5 @@
 /**
- * POST /api/chat: Nalimat AI. Runs only on the server (the Vercel function
+ * POST /api/chat: Nali, Nalimat's AI assistant. Runs only on the server (the Vercel function
  * api/chat.ts and the Vite dev/preview middleware), so provider keys never
  * reach the browser.
  *
@@ -105,9 +105,9 @@ export function parseMessages(body: unknown): ChatMessage[] | string {
 }
 
 const MESSAGES: Record<string, string> = {
-  busy: "Nalimat AI is busy right now. Please try again in a moment.",
-  unavailable: "Nalimat AI is temporarily unavailable. Please try again in a moment.",
-  not_configured: "Nalimat AI is not available right now. Please use the contact form instead.",
+  busy: "Nali is busy right now. Please try again in a moment.",
+  unavailable: "Nali is temporarily unavailable. Please try again in a moment.",
+  not_configured: "Nali is not available right now. Please use the contact form instead.",
 };
 
 export async function handleChatRequest(request: Request): Promise<Response> {

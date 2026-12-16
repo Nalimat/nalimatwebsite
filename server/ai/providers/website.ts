@@ -62,7 +62,7 @@ type Topic = { keywords: string[]; answer: () => string; /** Wins ties. */ weigh
 
 const topics: Topic[] = [
   {
-    keywords: ["what is nalimat", "who is nalimat", "about nalimat", "nalimat technology", "about you", "about your company", "who are you", "your company", "about the company", "tell me about nalimat", "what do you do", "what does nalimat do", "nalimat", "company"],
+    keywords: ["what is nalimat", "who is nalimat", "about nalimat", "nalimat technology", "about you", "about your company", "your company", "about the company", "tell me about nalimat", "what do you do", "what does nalimat do", "nalimat", "company"],
     weight: 0,
     answer: () =>
       `**${site.name}** — *${site.tagline}*\n\n${about.story.join("\n\n")}\n\n${list(about.facts.map((f) => `**${f.label}:** ${f.value}`))}\n\nRead more on the [About](/about) page.`,
@@ -146,7 +146,7 @@ function buildAnswer(q: string) {
 const SUGGESTIONS = `You can ask me things like:\n\n- What is NALIMAT?\n- What services do you offer?\n- Tell me about Invoicy\n- How does your process work?\n- How do I start a project?\n- How can I contact you?`;
 
 function greeting() {
-  return `Hello! I'm Nalimat AI, here to answer your questions about **${site.name}**.\n\n${SUGGESTIONS}`;
+  return `Hello! I'm Nali, Nalimat's AI assistant, here to answer your questions about **${site.name}**.\n\n${SUGGESTIONS}`;
 }
 
 const OFF_TOPIC = `Sorry, I can only answer questions about **NALIMAT Technology** and this website: our services, products, process and how to contact us.\n\n${SUGGESTIONS}\n\nFor anything else, please use the [contact form](/contact).`;
@@ -166,11 +166,14 @@ const OFF_TOPIC_MARKERS = [
 /** Questions asking NALIMAT to build something ("can you build a ... app") are project enquiries. */
 const BUILD_REQUEST = /\b(can|could|will|do) you (build|make|create|develop|design)\b|\b(i|we) (want|need)\b.*\b(app|website|software|system|site)\b/;
 
+const IDENTITY = "I'm Nali, Nalimat's AI assistant.";
+
+/** Questions about the assistant itself ("what's your name", "who are you"). Matched after `normalise`. */
+const IDENTITY_QUESTION =
+  /\b(what( is|s| s)? your name(?! mean)|your name(?! mean)|who (are|r) (you|u)|what are you called|what (should|can|do) i call you|(who|what)( is| s|s) nali|are you (nali|human|real|an? (ai|bot|chatbot|robot|human|person|real person)))\b/;
+
 /** Picks the best-matching topic: longer keyword matches count more, weight breaks ties. */
-export function answerFor(question: string): string {
-  const q = normalise(question);
-  if (OFF_TOPIC_MARKERS.some((m) => q.includes(` ${m} `) || q.includes(` ${m}`)) && !q.includes(" nalimat ")) return OFF_TOPIC;
-  if (BUILD_REQUEST.test(q)) return buildAnswer(q);
+function bestTopic(q: string): Topic | undefined {
   let best: { topic: Topic; score: number } | null = null;
   for (const topic of topics) {
     let score = 0;
@@ -179,7 +182,22 @@ export function answerFor(question: string): string {
     score += (topic.weight ?? 0) * 0.5;
     if (!best || score > best.score) best = { topic, score };
   }
-  return best ? best.topic.answer() : OFF_TOPIC;
+  return best?.topic;
+}
+
+/** The answer to one question: who Nali is, a project enquiry, the best topic, or a polite decline. */
+export function answerFor(question: string): string {
+  const q = normalise(question);
+  if (OFF_TOPIC_MARKERS.some((m) => q.includes(` ${m} `) || q.includes(` ${m}`)) && !q.includes(" nalimat ")) return OFF_TOPIC;
+  if (IDENTITY_QUESTION.test(q)) {
+    // Answer anything else asked in the same message too ("what's your name and what do you build?").
+    const rest = q.replace(IDENTITY_QUESTION, " ");
+    const topic = bestTopic(rest);
+    if (BUILD_REQUEST.test(rest)) return `${IDENTITY}\n\n${buildAnswer(rest)}`;
+    return topic && (topic.weight ?? 0) >= 0 ? `${IDENTITY}\n\n${topic.answer()}` : IDENTITY;
+  }
+  if (BUILD_REQUEST.test(q)) return buildAnswer(q);
+  return bestTopic(q)?.answer() ?? OFF_TOPIC;
 }
 
 const sleep = (ms: number, signal: AbortSignal) =>

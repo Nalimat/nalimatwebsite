@@ -1,5 +1,5 @@
 /**
- * Wire format between the Nalimat AI chat widget and POST /api/chat.
+ * Wire format between the Nali chat widget and POST /api/chat.
  * Shared by the browser (src/components/chat) and the server (server/chat.ts)
  * so both enforce the same limits. Contains no secrets.
  *

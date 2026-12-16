@@ -1,5 +1,5 @@
 /**
- * Public Nalimat knowledge for Nalimat AI.
+ * Public Nalimat knowledge for Nali, the AI assistant.
  *
  * Built from the same files the website renders (src/content/*), so the
  * chatbot and the site never disagree: edit the content files and both update.
@@ -125,7 +125,7 @@ No public documentation, pricing, release dates, user guides or downloads exist 
     `## Contact and project enquiries
 ${contact.length ? bullet(contact) : "No email address, phone number or office address is published yet. Visitors reach the team through the contact form."}
 Contact form topics: Start a project, Product demo, Product question, Partnership, Careers, General enquiry.
-The visitor fills in and sends the form themselves. Nalimat AI cannot send enquiries.
+The visitor fills in and sends the form themselves. Nali cannot send enquiries.
 ${roles.length ? `Open roles: ${roles.map((r) => `${r.title} (${r.type}, ${r.location})`).join("; ")}` : "No open roles are published right now."}`,
 
     `## Website pages

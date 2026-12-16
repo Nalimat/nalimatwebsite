@@ -20,9 +20,9 @@ export type UIMessage = {
 
 export type ChatError = { message: string; retryable: boolean; code?: ChatErrorCode | "network" | "timeout" };
 
-const NETWORK_ERROR = "Couldn't reach Nalimat AI. Check your connection and try again.";
+const NETWORK_ERROR = "Couldn't reach Nali. Check your connection and try again.";
 const OFFLINE_ERROR = "You seem to be offline. Check your connection and try again.";
-const TIMEOUT_ERROR = "Nalimat AI is taking too long to respond. Please try again.";
+const TIMEOUT_ERROR = "Nali is taking too long to respond. Please try again.";
 const REFUSED_REPLY = "Sorry, I can't help with that request. Is there something else I can help you with?";
 /** Abort when no data arrives for this long (the first token can take a few seconds). */
 const STALL_MS = 45_000;
@@ -59,7 +59,7 @@ export function toHistory(messages: UIMessage[]): ChatMessage[] {
   );
 }
 
-/** Nalimat AI conversation state, streaming and error handling. */
+/** Nali's conversation state, streaming and error handling. */
 export function useChat() {
   const [messages, setMessages] = useState<UIMessage[]>([]);
   const [pending, setPending] = useState(false);

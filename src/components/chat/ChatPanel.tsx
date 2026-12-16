@@ -1,7 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { AlertCircle, ArrowUp, RotateCcw, Square, X, Hand } from "lucide-react";
-import { AiMark } from "./AiMark";
+import { ArrowUp, RotateCcw, Square, X } from "lucide-react";
+import { Nali, NaliAvatar, NaliLiveAvatar, type NaliState } from "./Nali";
 import { CopyButton, Markdown } from "./Markdown";
 import { useChat, type UIMessage } from "./useChat";
 import { chatLimits } from "@/lib/chat-protocol";
@@ -19,7 +19,8 @@ const quickPrompts: { label: string; text?: string }[] = [
 
 const MAX_INPUT_HEIGHT = 140;
 
-const isPhone = () => window.matchMedia("(max-width: 639px)").matches;
+/** Same rule as the `chat-full` variant in globals.css: the chat fills the screen. */
+const isPhone = () => window.matchMedia("(max-width: 639px), (max-height: 560px) and (pointer: coarse)").matches;
 
 /**
  * The visible area on phones while the chat is open. When the on-screen
@@ -51,7 +52,7 @@ function useVisibleViewport(active: boolean) {
   return active ? box : null;
 }
 
-/** Nalimat AI chat window. Loaded on first open (see ChatLauncher). */
+/** Chat window for Nali, the Nalimat AI assistant. Loaded on first open (see ChatLauncher). */
 export default function ChatPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { messages, pending, error, send, retry, stop, clear } = useChat();
   const [input, setInput] = useState("");
@@ -86,8 +87,11 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose: (
   // Follow a streaming answer unless the visitor has scrolled up to read.
   useLayoutEffect(() => {
     const el = logRef.current;
-    if (el && stickToBottom.current) el.scrollTop = el.scrollHeight;
-  }, [messages, error, open, viewport?.height]);
+    if (!el) return;
+    // The welcome screen starts at the top, so Nali is never scrolled out of view.
+    if (!started && !error) el.scrollTop = 0;
+    else if (stickToBottom.current) el.scrollTop = el.scrollHeight;
+  }, [messages, started, error, open, viewport?.height]);
 
   const resize = () => {
     const el = inputRef.current;
@@ -137,6 +141,18 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose: (
   const nearLimit = input.length > chatLimits.userMessage * 0.8;
   const canSend = input.trim().length > 0 && !tooLong;
 
+  // What Nali is doing, read from the conversation as it is.
+  const last = messages[messages.length - 1];
+  const nali: NaliState = pending
+    ? last?.role === "assistant" && last.content
+      ? "responding"
+      : "thinking"
+    : input.trim()
+      ? "listening"
+      : error
+        ? "error"
+        : "idle";
+
   return (
     <AnimatePresence>
       {open ? (
@@ -158,20 +174,17 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose: (
             transformOrigin: "bottom right",
             ...(viewport ? { top: viewport.top, height: viewport.height } : {}),
           }}
-          className="fixed z-[66] flex flex-col overflow-hidden bg-canvas text-navy max-sm:inset-x-0 max-sm:top-0 max-sm:h-[100dvh] sm:right-6 sm:bottom-24 sm:h-[min(42rem,calc(100svh-8.5rem))] sm:w-[26rem] sm:rounded-panel sm:border sm:border-navy/10 sm:shadow-[0_32px_80px_-24px_rgb(16_36_58/0.45)]"
+          className="fixed z-[66] flex flex-col overflow-hidden bg-canvas text-navy chat-full:inset-x-0 chat-full:top-0 chat-full:h-[100dvh] chat-window:right-6 chat-window:bottom-24 chat-window:h-[min(42rem,calc(100svh-8.5rem))] chat-window:w-[26rem] chat-window:rounded-panel chat-window:border chat-window:border-navy/10 chat-window:shadow-[0_32px_80px_-24px_rgb(16_36_58/0.45)]"
         >
           {/* Header */}
-          <header className="flex shrink-0 items-center gap-3 bg-navy px-4 py-3 text-white max-sm:pt-[max(0.75rem,env(safe-area-inset-top))]">
-            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-white/[0.08] ring-1 ring-white/10">
-              <AiMark tile={false} animated thinking={pending} className="h-9 w-9" />
-            </span>
+          <header className="flex shrink-0 items-center gap-3 bg-navy max-[379px]:gap-2.5 px-4 py-3 text-white chat-full:pt-[max(0.75rem,env(safe-area-inset-top))] [@media(max-height:460px)]:py-1.5!">
+            <NaliLiveAvatar state={nali} still={nali === "thinking"} className="size-14 ring-2 ring-accent max-[379px]:size-12 [@media(max-height:460px)]:size-10" />
             <div className="min-w-0 flex-1">
-              <h2 id={titleId} className="text-base leading-tight font-semibold tracking-tight">
-                Nalimat AI
+              <h2 id={titleId} className="text-lg leading-tight font-semibold tracking-tight">
+                Nali
               </h2>
-              <p className="flex items-center gap-1.5 truncate text-xs text-white/65">
-                <span aria-hidden className="size-1.5 rounded-full bg-accent" />
-                Company, products &amp; more
+              <p className="mt-0.5 truncate text-[0.8125rem] text-white/75">
+                Nalimat AI assistant
               </p>
             </div>
             <button
@@ -182,18 +195,18 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose: (
                 inputRef.current?.focus();
               }}
               disabled={!started && !error}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-white/75 transition-colors hover:bg-white/10 hover:text-white disabled:pointer-events-none disabled:opacity-35"
+              className="inline-flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-lg px-2.5 text-[0.8125rem] font-medium text-white/80 max-[379px]:px-0 transition-colors hover:bg-white/10 hover:text-white disabled:pointer-events-none disabled:opacity-35"
             >
-              <RotateCcw size={14} aria-hidden />
+              <RotateCcw size={16} aria-hidden />
               <span className="max-sm:sr-only">New chat</span>
             </button>
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close Nalimat AI"
-              className="grid size-9 place-items-center rounded-lg text-white/75 transition-colors hover:bg-white/10 hover:text-white"
+              aria-label="Close Nali"
+              className="grid size-10 place-items-center rounded-lg text-white/80 transition-colors hover:bg-white/10 hover:text-white"
             >
-              <X size={18} aria-hidden />
+              <X size={20} aria-hidden />
             </button>
           </header>
 
@@ -207,9 +220,9 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose: (
             className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5"
           >
             {!started ? (
-              <Welcome onPrompt={onPrompt} disabled={pending} />
+              <Welcome onPrompt={onPrompt} disabled={pending} state={nali} />
             ) : (
-              <div role="log" aria-live="polite" aria-busy={pending} aria-label="Conversation" className="space-y-5">
+              <div role="log" aria-live="polite" aria-busy={pending} aria-label="Conversation" className="space-y-6">
                 {messages.map((m) => (
                   <Message key={m.id} message={m} />
                 ))}
@@ -221,14 +234,14 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose: (
                 role="alert"
                 className="mt-5 flex items-start gap-3 rounded-xl border border-accent/30 bg-accent/[0.06] px-3.5 py-3 text-sm"
               >
-                <AlertCircle size={18} className="mt-0.5 shrink-0 text-accent-strong" aria-hidden />
+                <NaliLiveAvatar state="error" className="size-14" />
                 <div className="min-w-0 flex-1">
                   <p>{error.message}</p>
                   {error.code === "not_configured" ? (
                     <AppLink
                       href="/contact"
                       onClick={onClose}
-                      className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-navy px-3 py-1.5 text-xs font-semibold text-white hover:bg-navy-800"
+                      className="mt-2 inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-navy px-4 text-[0.8125rem] font-semibold text-white hover:bg-navy-800"
                     >
                       Go to the contact form
                     </AppLink>
@@ -238,7 +251,7 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose: (
                       type="button"
                       onClick={retry}
                       disabled={pending}
-                      className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-navy px-3 py-1.5 text-xs font-semibold text-white hover:bg-navy-800 disabled:opacity-50"
+                      className="mt-2 inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-navy px-4 text-[0.8125rem] font-semibold text-white hover:bg-navy-800 disabled:opacity-50"
                     >
                       <RotateCcw size={13} aria-hidden />
                       Try again
@@ -252,11 +265,11 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose: (
           {/* Composer */}
           <form
             onSubmit={onSubmit}
-            className="shrink-0 border-t border-line bg-surface px-3 pt-3 pb-2 max-sm:pb-[max(0.5rem,env(safe-area-inset-bottom))]"
+            className="shrink-0 border-t border-line bg-surface px-3 pt-3 pb-2 chat-full:pb-[max(0.5rem,env(safe-area-inset-bottom))]"
           >
-            <div className="flex items-end gap-2 rounded-2xl border border-line bg-canvas px-3 py-2 transition-[border-color,box-shadow] focus-within:border-navy focus-within:shadow-[0_0_0_3px_rgb(200_75_18/0.35)]">
+            <div className="flex items-end gap-2 rounded-2xl border border-navy/20 bg-canvas py-1.5 pr-1.5 pl-3.5 transition-[border-color,box-shadow] focus-within:border-navy focus-within:shadow-[0_0_0_3px_rgb(200_75_18/0.35)]">
               <label htmlFor={`${titleId}-input`} className="sr-only">
-                Message Nalimat AI
+                Message Nali
               </label>
               <textarea
                 id={`${titleId}-input`}
@@ -268,18 +281,18 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose: (
                   resize();
                 }}
                 onKeyDown={onKeyDown}
-                placeholder={started ? "Ask another question…" : "Ask about NALIMAT…"}
+                placeholder={started ? "Ask another question…" : "Ask Nali about NALIMAT…"}
                 aria-describedby={`${titleId}-hint`}
                 aria-invalid={tooLong || undefined}
                 enterKeyHint="send"
-                className="block max-h-[140px] min-h-[1.5rem] flex-1 resize-none bg-transparent py-1.5 text-base leading-6 sm:text-[0.9375rem] text-navy placeholder:text-muted/80 focus:outline-none"
+                className="block max-h-[140px] min-h-[1.5rem] flex-1 resize-none bg-transparent py-2 text-base leading-6 sm:text-[0.9375rem] text-navy placeholder:text-muted focus:outline-none"
               />
               <button
                 type="submit"
                 disabled={!pending && !canSend}
                 aria-label={pending ? "Stop answering" : "Send message"}
                 className={cn(
-                  "grid size-9 shrink-0 place-items-center rounded-xl transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-strong",
+                  "grid size-10 shrink-0 place-items-center rounded-xl transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-strong",
                   pending
                     ? "bg-navy text-white hover:bg-navy-800"
                     : "bg-accent-strong text-white hover:bg-[#b0410f] disabled:bg-navy/10 disabled:text-navy/35",
@@ -303,35 +316,33 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose: (
   );
 }
 
-function Welcome({ onPrompt, disabled }: { onPrompt: (p: (typeof quickPrompts)[number]) => void; disabled: boolean }) {
+function Welcome({
+  onPrompt,
+  disabled,
+  state,
+}: {
+  onPrompt: (p: (typeof quickPrompts)[number]) => void;
+  disabled: boolean;
+  state: NaliState;
+}) {
   return (
-    <div className="flex min-h-full flex-col justify-end">
-      <div className="relative w-fit">
-        <AiMark animated className="h-20 w-20 drop-shadow-[0_14px_24px_rgb(16_36_58/0.3)]" />
-        <Hand
-          aria-hidden
-          size={22}
-          strokeWidth={2.2}
-          className="absolute -top-1 -right-4 origin-bottom-left animate-[robo-wave_2.4s_ease-in-out_0.4s_2] text-accent motion-reduce:animate-none"
-        />
-      </div>
-      <p className="mt-4 text-xl leading-snug font-semibold tracking-tight">Hi! I'm Nalimat AI, your robot guide.</p>
-      <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-muted">
-        Ask me anything about NALIMAT Technology: our company, services, products, process, or how to start a project.
+    <div className="flex min-h-full flex-col items-center justify-center text-center">
+      {/* The artwork has empty space under the tail; the negative margins take it up. */}
+      <Nali state={state} greet className="-mt-2 -mb-5 w-48 shrink-0 [@media(max-height:820px)]:-mb-3 [@media(max-height:820px)]:w-32 [@media(max-height:660px)]:w-28 [@media(max-height:560px)]:w-24" />
+      <p className="text-[1.375rem] leading-snug font-semibold tracking-tight text-balance">
+        Hi! I'm Nali, your Nalimat AI assistant.
       </p>
-      <ul className="mt-6 flex flex-wrap gap-2" aria-label="Suggested questions">
+      <p className="mt-2 max-w-[21rem] text-[0.9375rem] leading-relaxed text-pretty text-muted">
+        I can help you explore Nalimat, understand our products and services, or start a project.
+      </p>
+      <ul className="mt-5 flex flex-wrap justify-center gap-2 max-[379px]:gap-1.5" aria-label="Suggested questions">
         {quickPrompts.map((p) => (
           <li key={p.label}>
             <button
               type="button"
               disabled={disabled}
               onClick={() => onPrompt(p)}
-              className={cn(
-                "rounded-full border px-3.5 py-2 text-left text-[0.8125rem] font-medium transition-colors disabled:opacity-50",
-                p.text
-                  ? "border-line bg-surface text-navy hover:border-navy/30 hover:bg-white"
-                  : "border-dashed border-navy/25 text-muted hover:border-navy/40 hover:text-navy",
-              )}
+              className="min-h-10 rounded-full border border-navy/15 bg-surface px-3.5 py-2 text-[0.8125rem] font-medium text-navy transition-colors hover:border-navy hover:bg-navy hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-strong disabled:opacity-50 chat-full:min-h-11 max-[379px]:px-2.5"
             >
               {p.label}
             </button>
@@ -345,10 +356,10 @@ function Welcome({ onPrompt, disabled }: { onPrompt: (p: (typeof quickPrompts)[n
 function Message({ message }: { message: UIMessage }) {
   if (message.role === "user") {
     return (
-      <div className="flex flex-col items-end gap-1">
+      <div className="flex flex-col items-end gap-1 pl-12">
         <p
           className={cn(
-            "max-w-[85%] rounded-2xl rounded-br-md bg-navy px-4 py-2.5 text-[0.9375rem] leading-relaxed whitespace-pre-wrap text-white [overflow-wrap:anywhere]",
+            "max-w-full rounded-2xl rounded-br-md bg-navy px-4 py-2.5 text-[0.9375rem] leading-relaxed whitespace-pre-wrap text-white [overflow-wrap:anywhere]",
             message.failed && "opacity-70",
           )}
         >
@@ -361,20 +372,32 @@ function Message({ message }: { message: UIMessage }) {
   }
 
   const streaming = message.status === "streaming";
+  // Waiting for the first words: the whole bird, so the wing beats can be seen.
+  if (streaming && !message.content) {
+    return (
+      <div className="flex items-center gap-2">
+        <span className="sr-only">Nali: </span>
+        <Nali state="thinking" className="-my-1 -ml-1 w-20 shrink-0" />
+        <Thinking />
+      </div>
+    );
+  }
+
   return (
-    <div className="flex gap-3">
-      <AiMark animated={streaming} thinking={streaming} className="mt-0.5 h-8 w-8 shrink-0" />
+    <div className="flex items-start gap-2.5">
+      {streaming ? <NaliLiveAvatar state="responding" className="size-11" /> : <NaliAvatar className="size-11" />}
       <div className="min-w-0 flex-1">
-        <span className="sr-only">Nalimat AI: </span>
-        {streaming && !message.content ? (
-          <Thinking />
-        ) : (
-          <div className={cn("chat-answer space-y-3 text-[0.9375rem] leading-relaxed [overflow-wrap:anywhere]", streaming && "chat-streaming")}>
-            <Markdown text={message.content} />
-          </div>
-        )}
+        <span className="sr-only">Nali: </span>
+        <div
+          className={cn(
+            "chat-answer w-fit max-w-full space-y-3 rounded-2xl rounded-tl-md border border-line bg-surface px-4 py-3 text-[0.9375rem] leading-relaxed [overflow-wrap:anywhere]",
+            streaming && "chat-streaming",
+          )}
+        >
+          <Markdown text={message.content} />
+        </div>
         {!streaming ? (
-          <div className="mt-1.5 flex flex-wrap items-center gap-2">
+          <div className="mt-1 flex flex-wrap items-center gap-2">
             <CopyButton text={message.content} />
             {message.status === "stopped" ? <span className="text-xs text-muted">Answer stopped</span> : null}
             {message.status === "length" ? (
@@ -389,13 +412,13 @@ function Message({ message }: { message: UIMessage }) {
 
 function Thinking() {
   return (
-    <div className="flex h-7 items-center gap-2 text-sm text-muted">
+    <div className="flex items-center gap-2 text-sm font-medium text-muted">
       <span className="flex gap-1" aria-hidden>
         {[0, 1, 2].map((i) => (
           <span key={i} className="chat-dot size-1.5 rounded-full bg-accent" style={{ animationDelay: `${i * 160}ms` }} />
         ))}
       </span>
-      Thinking…
+      Nali is thinking…
     </div>
   );
 }

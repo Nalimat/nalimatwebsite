@@ -5,7 +5,7 @@ import { Marquee } from "@/components/sections/home/Marquee";
 import { Overview } from "@/components/sections/home/Overview";
 import { ProductCard, ProductsPending } from "@/components/sections/ProductCard";
 import { ServiceList } from "@/components/sections/ServiceList";
-import { IndustryExplorer } from "@/components/sections/home/IndustryExplorer";
+import { IndustryStack } from "@/components/sections/home/IndustryStack";
 import { ProcessTimeline } from "@/components/sections/ProcessTimeline";
 import { TechExpertise } from "@/components/sections/home/TechExpertise";
 import { Showreel } from "@/components/sections/home/Showreel";
@@ -151,7 +151,7 @@ export default function HomePage() {
             </ButtonLink>
           }
         />
-        <IndustryExplorer industries={industries} />
+        <IndustryStack industries={industries} />
       </Section>
 
       {/* Technology */}
